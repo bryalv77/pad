@@ -18,4 +18,9 @@ describe('creation cooldown', () => {
     expect(createErrorMessage({ status: 'slow', waitMs: 500 })).toMatch(/a moment/)
     expect(createErrorMessage({ status: 'taken' })).toMatch(/already taken/)
   })
+
+  it('reports a non-cooldown rejection with its real code', () => {
+    expect(createErrorMessage({ status: 'error', code: 'permission-denied' })).toMatch(/permission-denied/)
+    expect(createErrorMessage({ status: 'error', code: 'unknown' })).toMatch(/different name/)
+  })
 })

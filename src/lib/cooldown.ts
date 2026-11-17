@@ -6,6 +6,7 @@ export type CreateResult =
   | { status: 'taken' }
   | { status: 'limit' }
   | { status: 'slow'; waitMs: number }
+  | { status: 'error'; code: string }
 
 export const cooldownRemaining = (last: number | null, now: number = Date.now()): number => {
   if (last === null || last > now) return 0
@@ -20,5 +21,7 @@ export function createErrorMessage(result: Exclude<CreateResult, { status: 'crea
       return result.waitMs >= 1000
         ? `Creating pads too quickly — wait ${Math.ceil(result.waitMs / 1000)} seconds and try again.`
         : 'Wait a moment and try again.'
+    case 'error':
+      return `Couldn't create that pad (${result.code}). Try a different name or try again in a moment.`
   }
 }

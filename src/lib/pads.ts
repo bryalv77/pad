@@ -117,7 +117,11 @@ export async function createPad(id: string, duration: Duration, kind: PadKind = 
     // Denied: either the name is taken, or something in the write failed validation.
     if (await getPad(id)) return { status: 'taken' }
     const last = ((await get(ref(db, `quota/${uid}/last`))).val() as number | null) ?? null
-    return { status: 'slow', waitMs: cooldownRemaining(last) }
+    const remaining = cooldownRemaining(last)
+    if (remaining > 0) return { status: 'slow', waitMs: remaining }
+    // Not a rate limit — surface the real rejection instead of blaming the user's speed.
+    console.error('[pad] create rejected', e)
+    return { status: 'error', code: (e as { code?: string })?.code ?? 'unknown' }
   }
 }
 
