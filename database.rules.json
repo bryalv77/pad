@@ -44,7 +44,7 @@
           ".validate": "newData.isString() && (newData.val() == 'pad' || newData.val() == 'sheet')"
         },
         "sheet": {
-          ".validate": "!newData.exists() || newData.hasChildren(['cells', 'rows', 'cols'])",
+          ".validate": "!newData.exists() || newData.hasChildren(['rows', 'cols'])",
           "rows": {
             ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 200"
           },

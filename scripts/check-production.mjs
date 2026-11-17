@@ -115,6 +115,15 @@ for (const [label, needle] of configChecks) {
   record(label, contains(firebase, needle))
 }
 
+// Firebase drops empty objects, so a new sheet's `cells: {}` does not count as a
+// child. Requiring it in hasChildren makes every sheet creation fail in prod.
+try {
+  const rules = read('database.rules.json').text
+  record('sheet rule allows empty cells', !contains(rules, "hasChildren(['cells'"))
+} catch {
+  record('sheet rule allows empty cells', false, 'database.rules.json missing')
+}
+
 section('Bundled safeguards')
 try {
   const entry = read('dist/index.html').text.match(/src="(\/assets\/index-[^"]+\.js)"/)?.[1]
