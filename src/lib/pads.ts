@@ -1,6 +1,8 @@
 import { get, onValue, ref, serverTimestamp, update } from 'firebase/database'
 import { db, ensureUser } from '@/lib/firebase'
 import { DEFAULT_FONT, type FontId } from '@/lib/fonts'
+import type { PadKind } from '@/lib/pad-format'
+import type { SheetData } from '@/lib/sheet'
 
 export type Duration = '1d' | '60d' | 'forever'
 
@@ -16,6 +18,9 @@ export interface Pad {
   markdown: string
   markdownMode: boolean
   font: FontId
+  kind: PadKind
+  /** Present only when kind is 'sheet'. */
+  sheet: SheetData | null
   createdAt: number
   updatedAt: number
   /** Epoch ms, or 0 when the pad never expires. */
@@ -73,7 +78,7 @@ const serverTimeOffset = () =>
 export type CreateResult = 'created' | 'taken' | 'limit' | 'slow'
 
 /** Atomically creates a pad and bumps the caller's quota. The database rules enforce every limit. */
-export async function createPad(id: string, duration: Duration): Promise<CreateResult> {
+export async function createPad(id: string, duration: Duration, kind: PadKind = 'pad'): Promise<CreateResult> {
   const uid = await ensureUser()
   await purgeOwnExpired(uid)
   const count = ((await get(ref(db, `quota/${uid}/count`))).val() as number | null) ?? 0
@@ -89,6 +94,8 @@ export async function createPad(id: string, duration: Duration): Promise<CreateR
         markdown: '',
         markdownMode: false,
         font: DEFAULT_FONT,
+        kind,
+        ...(kind === 'sheet' ? { sheet: { cells: {}, rows: 20, cols: 8 } } : {}),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
         expiresAt,
@@ -111,10 +118,15 @@ export interface PadSave {
   markdown: string
   markdownMode: boolean
   font: FontId
+  kind: PadKind
+  sheet: SheetData | null
 }
 
 export const savePad = (id: string, data: PadSave) =>
-  update(padRef(id), { ...data, updatedAt: serverTimestamp() })
+  update(
+    padRef(id),
+    { ...data, sheet: data.sheet ?? null, updatedAt: serverTimestamp() },
+  )
 
 /** Deletes the caller's expired pads and re-syncs their quota counter (once per tab session). */
 async function purgeOwnExpired(uid: string) {

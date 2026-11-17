@@ -15,11 +15,12 @@ Copy `.env.example` to `.env` and fill in the Firebase / reCAPTCHA values.
 
 - **Fonts** — ten web-safe font stacks (Arial, Georgia, Verdana, Times, Courier, …). The choice applies to the whole pad and is saved with it.
 - **Markdown** — the *Markdown* toggle switches between the rich editor and a raw Markdown source editor, converting content both ways. Inside Markdown mode, **Write / Preview** switches between the source and a sanitized rendered preview.
+- **Sheets** — choose *Pad* or *Sheet* when creating, or toggle **Sheet** in the editor later. Sheets are synced cell-by-cell like pads and support `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, arithmetic (`+ - * /`), cell references and ranges (`A1:B5`), with spreadsheet-style errors (`#DIV/0!`, `#CYCLE!`, …). Switching modes preserves content: pad lines seed column A, and sheet values become readable pad text.
 
 ## Tests
 
 ```bash
-npm test          # Vitest unit + component tests (TDD coverage for fonts, markdown, mode switching)
+npm test          # Vitest unit + component tests (TDD coverage for fonts, markdown, formulas, sheets)
 npm run test:e2e  # Playwright browser tests against a local harness + the live home page
 ```
 

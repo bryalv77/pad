@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from '@/components/header'
 import { Button } from '@/components/ui/button'
+import type { PadKind } from '@/lib/pad-format'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -33,6 +34,7 @@ export default function Home() {
   const navigate = useNavigate()
   const [id, setId] = useState('')
   const [duration, setDuration] = useState<Duration>('1d')
+  const [kind, setKind] = useState<PadKind>('pad')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -47,7 +49,7 @@ export default function Home() {
     setBusy(true)
     try {
       if (action === 'create') {
-        const result = await createPad(padId, duration)
+        const result = await createPad(padId, duration, kind)
         if (result !== 'created') {
           setError(CREATE_ERRORS[result])
           return
@@ -98,6 +100,29 @@ export default function Home() {
                 />
               </div>
               <div className="flex flex-col gap-2">
+                <Label>What are you making?</Label>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant={kind === 'pad' ? 'default' : 'outline'}
+                    aria-pressed={kind === 'pad'}
+                    onClick={() => setKind('pad')}
+                    className="flex-1"
+                  >
+                    Pad
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={kind === 'sheet' ? 'default' : 'outline'}
+                    aria-pressed={kind === 'sheet'}
+                    onClick={() => setKind('sheet')}
+                    className="flex-1"
+                  >
+                    Sheet
+                  </Button>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
                 <Label>Keep it for</Label>
                 <Select value={duration} onValueChange={(v) => setDuration(v as Duration)}>
                   <SelectTrigger aria-label="How long to keep the pad" className="w-full">
@@ -118,7 +143,7 @@ export default function Home() {
               <div className="flex gap-2">
                 <Button type="submit" disabled={busy || !padId} className="flex-1">
                   {busy && <Loader2 className="animate-spin" />}
-                  Create pad
+                  Create {kind}
                 </Button>
                 <Button
                   type="button"

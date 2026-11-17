@@ -12,8 +12,9 @@ import { PadEditorSurface } from '@/components/pad-editor-surface'
 import { ImageError, imageToDataUrl } from '@/lib/image'
 import type { FontId } from '@/lib/fonts'
 import { markdownToHtml } from '@/lib/markdown'
-import { draftFromPad, toMarkdownMode, toRichMode, type PadDraft } from '@/lib/pad-format'
+import { draftFromPad, toMarkdownMode, toPadMode, toRichMode, toSheetMode, type PadDraft, type PadKind } from '@/lib/pad-format'
 import { isExpired, MAX_CONTENT, padRef, savePad, type Pad } from '@/lib/pads'
+import type { SheetData } from '@/lib/sheet'
 
 export type SaveStatus = 'saved' | 'saving' | 'error'
 
@@ -23,6 +24,8 @@ interface Props {
   initialMarkdown?: string
   initialFont?: FontId
   initialMarkdownMode?: boolean
+  initialKind?: PadKind
+  initialSheet?: SheetData | null
   onStatus: (status: SaveStatus) => void
   onGone: () => void
 }
@@ -54,6 +57,8 @@ export function PadEditor({
   initialMarkdown,
   initialFont,
   initialMarkdownMode,
+  initialKind,
+  initialSheet,
   onStatus,
   onGone,
 }: Props) {
@@ -63,6 +68,8 @@ export function PadEditor({
       markdown: initialMarkdown,
       font: initialFont,
       markdownMode: initialMarkdownMode,
+      kind: initialKind,
+      sheet: initialSheet,
     }),
   )
   const draftRef = useRef(draft)
@@ -138,6 +145,17 @@ export function PadEditor({
     commit({ markdown, content: markdownToHtml(markdown), markdownMode: true })
   }
 
+  function toggleKind() {
+    const current = draftRef.current
+    const next = current.kind === 'sheet' ? toPadMode(current) : toSheetMode(current)
+    commit(next)
+    if (next.kind === 'pad') editor?.commands.setContent(next.content, { emitUpdate: false })
+  }
+
+  function changeSheet(sheet: SheetData) {
+    commit({ sheet, kind: 'sheet' })
+  }
+
   // Live updates from other people editing the same pad.
   useEffect(() => {
     if (!editor) return
@@ -167,6 +185,8 @@ export function PadEditor({
       onFontChange={changeFont}
       onToggleMode={toggleMode}
       onMarkdownChange={changeMarkdown}
+      onToggleKind={toggleKind}
+      onSheetChange={changeSheet}
       onPickImage={() => fileInput.current?.click()}
       onFiles={(files) => void insertImages(editor, imageFiles(files))}
     />

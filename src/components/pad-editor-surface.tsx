@@ -1,13 +1,15 @@
 import type { Editor } from '@tiptap/react'
 import { EditorContent } from '@tiptap/react'
-import { FileText } from 'lucide-react'
+import { FileSpreadsheet, FileText } from 'lucide-react'
 import type { RefObject } from 'react'
 import { FontPicker } from '@/components/font-picker'
 import { MarkdownEditor } from '@/components/markdown-editor'
+import { Sheet } from '@/components/sheet'
 import { Toolbar } from '@/components/toolbar'
 import { fontStack, type FontId } from '@/lib/fonts'
 import type { PadDraft } from '@/lib/pad-format'
 import { IMAGE_ACCEPT } from '@/lib/image'
+import type { SheetData } from '@/lib/sheet'
 
 interface Props {
   draft: PadDraft
@@ -16,6 +18,8 @@ interface Props {
   onFontChange: (font: FontId) => void
   onToggleMode: () => void
   onMarkdownChange: (markdown: string) => void
+  onToggleKind: () => void
+  onSheetChange: (sheet: SheetData) => void
   onPickImage: () => void
   onFiles: (files: FileList | null) => void
 }
@@ -28,6 +32,8 @@ export function PadEditorSurface({
   onFontChange,
   onToggleMode,
   onMarkdownChange,
+  onToggleKind,
+  onSheetChange,
   onPickImage,
   onFiles,
 }: Props) {
@@ -50,16 +56,32 @@ export function PadEditorSurface({
           <div className="mx-1 h-5 w-px bg-border" />
           <button
             type="button"
-            aria-label="Markdown mode"
-            aria-pressed={draft.markdownMode}
-            onClick={onToggleMode}
-            data-active={draft.markdownMode}
+            aria-label="Sheet mode"
+            aria-pressed={draft.kind === 'sheet'}
+            onClick={onToggleKind}
+            data-active={draft.kind === 'sheet'}
             className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium data-[active=true]:bg-muted"
           >
-            <FileText className="size-3.5" /> Markdown
+            <FileSpreadsheet className="size-3.5" /> Sheet
           </button>
+          {draft.kind === 'pad' && (
+            <button
+              type="button"
+              aria-label="Markdown mode"
+              aria-pressed={draft.markdownMode}
+              onClick={onToggleMode}
+              data-active={draft.markdownMode}
+              className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium data-[active=true]:bg-muted"
+            >
+              <FileText className="size-3.5" /> Markdown
+            </button>
+          )}
         </div>
-        {draft.markdownMode ? (
+        {draft.kind === 'sheet' && draft.sheet ? (
+          <div style={{ fontFamily: fontStack(draft.font) }} className="flex flex-1 flex-col">
+            <Sheet sheet={draft.sheet} onChange={onSheetChange} />
+          </div>
+        ) : draft.markdownMode ? (
           <MarkdownEditor value={draft.markdown} onChange={onMarkdownChange} font={draft.font} />
         ) : (
           <>

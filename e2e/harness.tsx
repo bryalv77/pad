@@ -10,7 +10,7 @@ import { useRef, useState } from 'react'
 import { PadEditorSurface } from '@/components/pad-editor-surface'
 import type { FontId } from '@/lib/fonts'
 import { markdownToHtml } from '@/lib/markdown'
-import { draftFromPad, toMarkdownMode, toRichMode, type PadDraft } from '@/lib/pad-format'
+import { draftFromPad, toMarkdownMode, toPadMode, toRichMode, toSheetMode, type PadDraft } from '@/lib/pad-format'
 import '@/index.css'
 
 /** Same editor UI as production, with in-memory persistence so e2e needs no Firebase. */
@@ -48,8 +48,14 @@ function Harness() {
     else editor.commands.setContent('', { emitUpdate: false })
   }
 
+  const toggleKind = () => {
+    const next = draft.kind === 'sheet' ? toPadMode(draft) : toSheetMode(draft)
+    commit(next)
+    if (next.kind === 'pad') editor.commands.setContent(next.content, { emitUpdate: false })
+  }
+
   return (
-    <div data-font={draft.font} data-mode={draft.markdownMode ? 'markdown' : 'rich'}>
+    <div data-font={draft.font} data-mode={draft.markdownMode ? 'markdown' : 'rich'} data-kind={draft.kind}>
       <PadEditorSurface
         draft={draft}
         editor={editor}
@@ -57,6 +63,8 @@ function Harness() {
         onFontChange={(font: FontId) => commit({ font })}
         onToggleMode={toggleMode}
         onMarkdownChange={(markdown) => commit({ markdown, content: markdownToHtml(markdown), markdownMode: true })}
+        onToggleKind={toggleKind}
+        onSheetChange={(sheet) => commit({ sheet, kind: 'sheet' })}
         onPickImage={() => fileInput.current?.click()}
         onFiles={() => {}}
       />

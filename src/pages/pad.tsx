@@ -97,6 +97,8 @@ export default function PadPage() {
         initialMarkdown={state.pad.markdown}
         initialFont={state.pad.font}
         initialMarkdownMode={state.pad.markdownMode}
+        initialKind={state.pad.kind}
+        initialSheet={state.pad.sheet}
         onStatus={setStatus}
         onGone={onGone}
       />

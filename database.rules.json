@@ -40,6 +40,23 @@
         "font": {
           ".validate": "newData.isString() && newData.val().matches(/^(default|arial|verdana|tahoma|trebuchet|georgia|times|courier|comic|garamond)$/)"
         },
+        "kind": {
+          ".validate": "newData.isString() && (newData.val() == 'pad' || newData.val() == 'sheet')"
+        },
+        "sheet": {
+          ".validate": "!newData.exists() || newData.hasChildren(['cells', 'rows', 'cols'])",
+          "rows": {
+            ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 200"
+          },
+          "cols": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 26"
+          },
+          "cells": {
+            "$cell": {
+              ".validate": "newData.isString() && newData.val().length <= 10000"
+            }
+          }
+        },
         "updatedAt": {
           ".validate": "newData.val() == now && ((!data.parent().exists() || (data.parent().child('expiresAt').val() != 0 && data.parent().child('expiresAt').val() <= now)) || data.val() + 1000 <= now)"
         },
