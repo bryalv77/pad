@@ -76,4 +76,29 @@ describe('Sheet', () => {
     render(<Sheet sheet={setCell(emptySheet(), 'A1', '=1/0')} onChange={vi.fn()} />)
     expect(screen.getByRole('textbox', { name: 'Cell A1' })).toHaveValue('#DIV/0!')
   })
+
+  it('moves focus to the cell below when Enter is pressed', async () => {
+    const user = userEvent.setup()
+    render(<Sheet sheet={emptySheet()} onChange={vi.fn()} />)
+
+    const first = screen.getByRole('textbox', { name: 'Cell A1' })
+    await user.click(first)
+    await user.type(first, 'hello{Enter}')
+
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Cell A2' }))
+  })
+
+  it('moves focus up with Shift+Enter and stays put on the last row', async () => {
+    const user = userEvent.setup()
+    render(<Sheet sheet={emptySheet()} onChange={vi.fn()} />)
+
+    await user.click(screen.getByRole('textbox', { name: 'Cell A2' }))
+    await user.keyboard('{Shift>}{Enter}{/Shift}')
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Cell A1' }))
+
+    const last = screen.getByRole('textbox', { name: 'Cell A20' })
+    await user.click(last)
+    await user.keyboard('{Enter}')
+    expect(document.activeElement).toBe(last)
+  })
 })

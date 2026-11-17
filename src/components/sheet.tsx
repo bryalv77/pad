@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { computeSheet, columnLabel } from '@/lib/formula'
 import { addColumn, addRow, setCell, type SheetData } from '@/lib/sheet'
@@ -13,7 +13,15 @@ export function Sheet({ sheet, onChange }: Props) {
   const [selected, setSelected] = useState('A1')
   // The focused cell shows its raw value (formula or text); every other cell shows its result.
   const [editing, setEditing] = useState<string | null>(null)
+  const cellInputs = useRef(new Map<string, HTMLInputElement>())
   const computed = useMemo(() => computeSheet(sheet.cells), [sheet.cells])
+
+  function moveOnEnter(address: string, shiftKey: boolean) {
+    const row = Number(address.replace(/[A-Z]/g, ''))
+    const column = address.replace(/\d/g, '')
+    const next = `${column}${row + (shiftKey ? -1 : 1)}`
+    cellInputs.current.get(next)?.focus()
+  }
 
   const displayed = (address: string) => {
     const value = computed[address]
@@ -68,12 +76,21 @@ export function Sheet({ sheet, onChange }: Props) {
                       aria-label={`Cell ${address}`}
                       size={1}
                       title={sheet.cells[address] || undefined}
+                      ref={(element) => {
+                        if (element) cellInputs.current.set(address, element)
+                        else cellInputs.current.delete(address)
+                      }}
                       value={editing === address ? (sheet.cells[address] ?? '') : displayed(address)}
                       onFocus={() => {
                         setSelected(address)
                         setEditing(address)
                       }}
                       onBlur={() => setEditing(null)}
+                      onKeyDown={(event) => {
+                        if (event.key !== 'Enter') return
+                        event.preventDefault()
+                        moveOnEnter(address, event.shiftKey)
+                      }}
                       onChange={(event) => onChange(setCell(sheet, address, event.target.value))}
                       className={`h-8 w-full min-w-0 rounded-none bg-transparent px-2 font-mono text-sm outline-none focus:relative focus:z-10 focus:ring-2 focus:ring-ring ${isFormula ? 'text-foreground' : ''}`}
                     />

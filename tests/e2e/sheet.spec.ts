@@ -39,6 +39,16 @@ test('switching back to a pad preserves sheet values', async ({ page }) => {
   await expect(page.locator('.ProseMirror')).toContainText('Hello sheet')
 })
 
+test('Enter moves the focus to the cell below', async ({ page }) => {
+  const first = page.getByRole('textbox', { name: 'Cell A1', exact: true })
+  await first.click()
+  await first.fill('value')
+  await first.press('Enter')
+
+  await expect(page.getByRole('textbox', { name: 'Cell A2', exact: true })).toBeFocused()
+  await expect(page.getByRole('textbox', { name: 'Cell A1', exact: true })).toHaveValue('value')
+})
+
 test('column width does not change when a cell is focused', async ({ page }) => {
   const column = page.locator('col').nth(1)
   const before = await column.evaluate((el) => getComputedStyle(el).width)
