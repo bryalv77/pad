@@ -11,18 +11,33 @@ function StatefulSheet({ initial = emptySheet(), onChange = vi.fn() }: { initial
 }
 
 describe('Sheet', () => {
-  it('renders a grid with column and row headers', () => {
+  it('renders a grid with column and row headers and editable inputs', () => {
     render(<Sheet sheet={emptySheet()} onChange={vi.fn()} />)
     expect(screen.getByText('A')).toBeInTheDocument()
     expect(screen.getByText('B')).toBeInTheDocument()
     expect(screen.getByText('1')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Cell A1' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Cell A1' })).toBeInTheDocument()
   })
 
-  it('displays computed formula results', () => {
+  it('shows computed formula results when the cell is blurred', () => {
     const sheet = setCell(setCell(emptySheet(), 'A1', '10'), 'B1', '=A1*2')
     render(<Sheet sheet={sheet} onChange={vi.fn()} />)
-    expect(screen.getByTestId('cell-B1')).toHaveTextContent('20')
+    const cell = screen.getByRole('textbox', { name: 'Cell B1' })
+    expect(cell).toHaveValue('20')
+  })
+
+  it('reveals the raw formula on focus and lets you type immediately', async () => {
+    const user = userEvent.setup()
+    const sheet = setCell(setCell(emptySheet(), 'A1', '10'), 'B1', '=A1*2')
+    render(<StatefulSheet initial={sheet} />)
+
+    const cell = screen.getByRole('textbox', { name: 'Cell B1' })
+    await user.click(cell)
+    expect(cell).toHaveValue('=A1*2')
+
+    await user.clear(cell)
+    await user.type(cell, '5')
+    expect(cell).toHaveValue('5')
   })
 
   it('edits a cell and reports the change', async () => {
@@ -30,10 +45,9 @@ describe('Sheet', () => {
     const user = userEvent.setup()
     render(<StatefulSheet onChange={onChange} />)
 
-    await user.click(screen.getByRole('button', { name: 'Cell A1' }))
-    const input = screen.getByRole('textbox', { name: 'Cell A1' })
-    await user.type(input, '42')
-    await user.click(screen.getByRole('button', { name: 'Cell B1' }))
+    const cell = screen.getByRole('textbox', { name: 'Cell A1' })
+    await user.click(cell)
+    await user.type(cell, '42')
 
     expect(onChange.mock.calls.at(-1)?.[0].cells.A1).toBe('42')
   })
@@ -42,10 +56,10 @@ describe('Sheet', () => {
     const user = userEvent.setup()
     render(<StatefulSheet />)
 
-    await user.click(screen.getByRole('button', { name: 'Cell A1' }))
+    await user.click(screen.getByRole('textbox', { name: 'Cell A1' }))
     const bar = screen.getByRole('textbox', { name: 'Formula bar' })
     await user.type(bar, '=1+2')
-    expect(screen.getByTestId('cell-A1')).toHaveTextContent('3')
+    expect(screen.getByRole('textbox', { name: 'Cell A1' })).toHaveValue('3')
   })
 
   it('adds rows and columns', async () => {
@@ -60,6 +74,6 @@ describe('Sheet', () => {
 
   it('shows a spreadsheet error instead of crashing on a bad formula', () => {
     render(<Sheet sheet={setCell(emptySheet(), 'A1', '=1/0')} onChange={vi.fn()} />)
-    expect(screen.getByTestId('cell-A1')).toHaveTextContent('#DIV/0!')
+    expect(screen.getByRole('textbox', { name: 'Cell A1' })).toHaveValue('#DIV/0!')
   })
 })

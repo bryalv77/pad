@@ -70,5 +70,8 @@ describe('pad format', () => {
     expect(pad.kind).toBe('pad')
     expect(pad.sheet).toBeNull()
     expect(pad.content).toContain('Hello')
+    expect(pad.content).not.toContain('A1:')
+    expect(pad.markdownMode).toBe(false)
+    expect(pad.markdown).toBe('')
   })
 })

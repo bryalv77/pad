@@ -26,12 +26,12 @@ describe('sheet model', () => {
     expect(addColumn(sheet).cols).toBe(9)
   })
 
-  it('converts a sheet to readable html when switching to a pad', () => {
+  it('converts a sheet to plain text values when switching to a pad', () => {
     const sheet = setCell(setCell(emptySheet(), 'A1', 'Item'), 'B1', '10')
     const html = sheetToHtml(sheet)
-    expect(html).toContain('Item')
-    expect(html).toContain('10')
-    expect(html).toContain('<p>')
+    expect(html).toBe('<p>Item</p><p>10</p>')
+    expect(html).not.toContain('A1')
+    expect(html).not.toMatch(/^#|^-|\*\*/)
   })
 
   it('converts pad text into sheet cells, one line per row', () => {

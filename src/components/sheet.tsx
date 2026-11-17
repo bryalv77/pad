@@ -8,20 +8,16 @@ interface Props {
   onChange: (sheet: SheetData) => void
 }
 
-/** Spreadsheet grid: click a cell to edit it; formulas show their computed result. */
+/** Spreadsheet grid: a single click puts the caret in the cell; blur shows the computed result. */
 export function Sheet({ sheet, onChange }: Props) {
   const [selected, setSelected] = useState('A1')
+  // The focused cell shows its raw value (formula or text); every other cell shows its result.
   const [editing, setEditing] = useState<string | null>(null)
   const computed = useMemo(() => computeSheet(sheet.cells), [sheet.cells])
 
   const displayed = (address: string) => {
     const value = computed[address]
     return value === null || value === undefined ? '' : String(value)
-  }
-
-  const startEditing = (address: string) => {
-    setSelected(address)
-    setEditing(address)
   }
 
   return (
@@ -40,12 +36,18 @@ export function Sheet({ sheet, onChange }: Props) {
         />
       </div>
 
-      <table className="border-collapse text-sm">
+      <table className="w-full table-fixed border-collapse text-sm">
+        <colgroup>
+          <col className="w-10" />
+          {Array.from({ length: sheet.cols }, (_, col) => (
+            <col key={col} className="w-24" />
+          ))}
+        </colgroup>
         <thead>
           <tr>
             <th className="sticky left-0 z-10 w-10 border-b border-r bg-muted text-xs text-muted-foreground" />
             {Array.from({ length: sheet.cols }, (_, col) => (
-              <th key={col} className="min-w-24 border-b border-r bg-muted px-2 py-1 text-center text-xs font-medium text-muted-foreground">
+              <th key={col} className="border-b border-r bg-muted px-2 py-1 text-center text-xs font-medium text-muted-foreground">
                 {columnLabel(col)}
               </th>
             ))}
@@ -54,7 +56,7 @@ export function Sheet({ sheet, onChange }: Props) {
         <tbody>
           {Array.from({ length: sheet.rows }, (_, row) => (
             <tr key={row}>
-              <th className="sticky left-0 z-10 border-b border-r bg-muted px-2 text-xs font-normal text-muted-foreground">
+              <th className="sticky left-0 z-10 w-10 border-b border-r bg-muted px-2 text-xs font-normal text-muted-foreground">
                 {row + 1}
               </th>
               {Array.from({ length: sheet.cols }, (_, col) => {
@@ -62,28 +64,19 @@ export function Sheet({ sheet, onChange }: Props) {
                 const isFormula = (sheet.cells[address] ?? '').startsWith('=')
                 return (
                   <td key={address} data-testid={`cell-${address}`} className="border-b border-r p-0">
-                    {editing === address ? (
-                      <input
-                        aria-label={`Cell ${address}`}
-                        autoFocus
-                        value={sheet.cells[address] ?? ''}
-                        onChange={(event) => onChange(setCell(sheet, address, event.target.value))}
-                        onBlur={() => setEditing(null)}
-                        onKeyDown={(event) => { if (event.key === 'Enter') setEditing(null) }}
-                        className="h-8 w-full bg-transparent px-2 font-mono text-sm outline-none ring-2 ring-ring"
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        aria-label={`Cell ${address}`}
-                        onClick={() => startEditing(address)}
-                        onDoubleClick={() => startEditing(address)}
-                        title={sheet.cells[address] || undefined}
-                        className={`h-8 w-full px-2 text-left font-mono text-sm ${isFormula ? 'text-foreground' : ''}`}
-                      >
-                        {displayed(address)}
-                      </button>
-                    )}
+                    <input
+                      aria-label={`Cell ${address}`}
+                      size={1}
+                      title={sheet.cells[address] || undefined}
+                      value={editing === address ? (sheet.cells[address] ?? '') : displayed(address)}
+                      onFocus={() => {
+                        setSelected(address)
+                        setEditing(address)
+                      }}
+                      onBlur={() => setEditing(null)}
+                      onChange={(event) => onChange(setCell(sheet, address, event.target.value))}
+                      className={`h-8 w-full min-w-0 rounded-none bg-transparent px-2 font-mono text-sm outline-none focus:relative focus:z-10 focus:ring-2 focus:ring-ring ${isFormula ? 'text-foreground' : ''}`}
+                    />
                   </td>
                 )
               })}

@@ -43,21 +43,32 @@ export function setCell(sheet: SheetData, address: string, value: string): Sheet
 export const addRow = (sheet: SheetData): SheetData => ({ ...sheet, rows: Math.min(sheet.rows + 1, MAX_ROWS) })
 export const addColumn = (sheet: SheetData): SheetData => ({ ...sheet, cols: Math.min(sheet.cols + 1, MAX_COLS) })
 
-/** Flatten a sheet into readable HTML when converting it back into a text pad. */
+/** Flatten a sheet into plain rich-editor HTML (never Markdown) when converting back to a pad. */
 export function sheetToHtml(sheet: SheetData): string {
   const computed = computeSheet(sheet.cells)
+  const compare = (a: string, b: string) => {
+    const parse = (address: string) => {
+      const match = /^([A-Z]+)(\d+)$/.exec(address)
+      return { col: match?.[1] ?? '', row: Number(match?.[2] ?? 0) }
+    }
+    const first = parse(a)
+    const second = parse(b)
+    return first.row - second.row || first.col.localeCompare(second.col)
+  }
   const lines = Object.keys(sheet.cells)
-    .sort((a, b) => {
-      const [ac, ar] = /^([A-Z]+)(\d+)$/.exec(a)?.slice(1) ?? ['', '0']
-      const [bc, br] = /^([A-Z]+)(\d+)$/.exec(b)?.slice(1) ?? ['', '0']
-      return Number(ar) - Number(br) || ac.localeCompare(bc)
-    })
+    .sort(compare)
     .map((address) => {
       const value = computed[address]
-      const shown = value === null || value === undefined ? '' : String(value)
-      return `<p>${address}: ${shown}</p>`
+      return value === null || value === undefined ? '' : `<p>${escapeHtml(String(value))}</p>`
     })
+    .filter(Boolean)
   return lines.length ? lines.join('') : '<p></p>'
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!,
+  )
 }
 
 /** Seed a sheet from pad text: one line per row, starting at A1. */
