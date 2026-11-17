@@ -3,6 +3,7 @@ import { db, ensureUser } from '@/lib/firebase'
 import { DEFAULT_FONT, type FontId } from '@/lib/fonts'
 import type { PadKind } from '@/lib/pad-format'
 import type { SheetData } from '@/lib/sheet'
+import { cooldownRemaining, type CreateResult } from '@/lib/cooldown'
 
 export type Duration = '1d' | '60d' | 'forever'
 
@@ -75,14 +76,19 @@ const serverTimeOffset = () =>
     )
   })
 
-export type CreateResult = 'created' | 'taken' | 'limit' | 'slow'
+export type { CreateResult } from '@/lib/cooldown'
 
 /** Atomically creates a pad and bumps the caller's quota. The database rules enforce every limit. */
 export async function createPad(id: string, duration: Duration, kind: PadKind = 'pad'): Promise<CreateResult> {
   const uid = await ensureUser()
   await purgeOwnExpired(uid)
-  const count = ((await get(ref(db, `quota/${uid}/count`))).val() as number | null) ?? 0
-  if (count >= MAX_PADS_PER_USER) return 'limit'
+  const quota = (await get(ref(db, `quota/${uid}`))).val() as { count?: number; last?: number } | null
+  const count = quota?.count ?? 0
+  if (count >= MAX_PADS_PER_USER) return { status: 'limit' }
+
+  // Fail fast instead of sending a write the rules will certainly reject.
+  const remaining = cooldownRemaining(quota?.last ?? null)
+  if (remaining > 0) return { status: 'slow', waitMs: remaining }
 
   const offset = await serverTimeOffset()
   const now = Date.now() + offset
@@ -105,11 +111,13 @@ export async function createPad(id: string, duration: Duration, kind: PadKind = 
       [`quota/${uid}/last`]: serverTimestamp(),
       [`quota/${uid}/pads/${id}`]: expiresAt,
     })
-    return 'created'
+    return { status: 'created' }
   } catch (e) {
     if (!isDenied(e)) throw e
-    // Denied: either the name is taken by a live pad, or we're creating too fast.
-    return (await getPad(id)) ? 'taken' : 'slow'
+    // Denied: either the name is taken, or something in the write failed validation.
+    if (await getPad(id)) return { status: 'taken' }
+    const last = ((await get(ref(db, `quota/${uid}/last`))).val() as number | null) ?? null
+    return { status: 'slow', waitMs: cooldownRemaining(last) }
   }
 }
 

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { Header } from '@/components/header'
 import { Button } from '@/components/ui/button'
 import type { PadKind } from '@/lib/pad-format'
+import { createErrorMessage } from '@/lib/cooldown'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -19,16 +20,9 @@ import {
   DURATIONS,
   getPad,
   isValidId,
-  MAX_PADS_PER_USER,
   normalizeId,
   type Duration,
 } from '@/lib/pads'
-
-const CREATE_ERRORS = {
-  taken: 'That pad name is already taken. Choose another, or open it.',
-  limit: `You can keep up to ${MAX_PADS_PER_USER} pads at a time. Wait for some to expire.`,
-  slow: 'You are creating pads too quickly. Wait a few seconds and try again.',
-} as const
 
 export default function Home() {
   const navigate = useNavigate()
@@ -50,8 +44,8 @@ export default function Home() {
     try {
       if (action === 'create') {
         const result = await createPad(padId, duration, kind)
-        if (result !== 'created') {
-          setError(CREATE_ERRORS[result])
+        if (result.status !== 'created') {
+          setError(createErrorMessage(result))
           return
         }
       } else if (!(await getPad(padId))) {
