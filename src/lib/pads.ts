@@ -86,12 +86,14 @@ export async function createPad(id: string, duration: Duration, kind: PadKind = 
   const count = quota?.count ?? 0
   if (count >= MAX_PADS_PER_USER) return { status: 'limit' }
 
-  // Fail fast instead of sending a write the rules will certainly reject.
-  const remaining = cooldownRemaining(quota?.last ?? null)
+  // Use Firebase's server time: a skewed device clock must not make the client
+  // think the cooldown ended while the rules still reject the write.
+  const offset = await serverTimeOffset()
+  const serverNow = Date.now() + offset
+  const remaining = cooldownRemaining(quota?.last ?? null, serverNow)
   if (remaining > 0) return { status: 'slow', waitMs: remaining }
 
-  const offset = await serverTimeOffset()
-  const now = Date.now() + offset
+  const now = serverNow
   const expiresAt = duration === 'forever' ? 0 : now + (duration === '1d' ? 1 : 60) * DAY - 60_000
   try {
     await update(ref(db), {
@@ -117,7 +119,7 @@ export async function createPad(id: string, duration: Duration, kind: PadKind = 
     // Denied: either the name is taken, or something in the write failed validation.
     if (await getPad(id)) return { status: 'taken' }
     const last = ((await get(ref(db, `quota/${uid}/last`))).val() as number | null) ?? null
-    const remaining = cooldownRemaining(last)
+    const remaining = cooldownRemaining(last, serverNow)
     if (remaining > 0) return { status: 'slow', waitMs: remaining }
     // Not a rate limit — surface the real rejection instead of blaming the user's speed.
     console.error('[pad] create rejected', e)

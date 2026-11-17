@@ -13,6 +13,14 @@ describe('creation cooldown', () => {
     expect(cooldownRemaining(10_500, 10_000)).toBe(0)
   })
 
+  it('must be given server time when the device clock is skewed', () => {
+    const last = 9_000
+    const serverNow = 10_000
+    const skewedDeviceNow = 20_000
+    expect(cooldownRemaining(last, skewedDeviceNow)).toBe(0)
+    expect(cooldownRemaining(last, serverNow)).toBe(2000)
+  })
+
   it('tells the user how long to wait', () => {
     expect(createErrorMessage({ status: 'slow', waitMs: 2000 })).toMatch(/2 seconds/)
     expect(createErrorMessage({ status: 'slow', waitMs: 500 })).toMatch(/a moment/)
