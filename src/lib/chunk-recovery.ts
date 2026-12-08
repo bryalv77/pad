@@ -9,6 +9,8 @@
  * up the current index.html and its new chunk names. A short session guard prevents
  * an endless reload loop when a deploy is genuinely broken.
  */
+import * as Sentry from '@sentry/react'
+
 const RELOAD_AT_KEY = 'pad:chunk-recovery-at'
 const RELOAD_COOLDOWN_MS = 30_000
 
@@ -34,10 +36,15 @@ export function installChunkRecovery() {
 
     const now = Date.now()
     if (now - lastReloadAt() < RELOAD_COOLDOWN_MS) {
+      Sentry.logger.error('Required chunk still missing after reload')
+      Sentry.captureException(event.payload ?? new Error('Required chunk still missing after reload'), {
+        tags: { action: 'chunk_recovery' },
+      })
       console.error('[pad] A required chunk is still missing after reloading.', event.payload)
       return
     }
 
+    Sentry.logger.warn('Stale chunk detected, reloading page')
     recordReload(now)
     window.location.reload()
   })

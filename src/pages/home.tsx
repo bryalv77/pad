@@ -1,7 +1,9 @@
+import * as Sentry from '@sentry/react'
 import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from '@/components/header'
+import { Turnstile } from '@/components/turnstile'
 import { Button } from '@/components/ui/button'
 import type { PadKind } from '@/lib/pad-format'
 import { createErrorMessage } from '@/lib/cooldown'
@@ -31,6 +33,8 @@ export default function Home() {
   const [kind, setKind] = useState<PadKind>('pad')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [token, setToken] = useState('')
+  const [attempt, setAttempt] = useState(0)
 
   const padId = normalizeId(id)
 
@@ -43,7 +47,7 @@ export default function Home() {
     setBusy(true)
     try {
       if (action === 'create') {
-        const result = await createPad(padId, duration, kind)
+        const result = await createPad(padId, duration, token, kind)
         if (result.status !== 'created') {
           setError(createErrorMessage(result))
           return
@@ -54,11 +58,14 @@ export default function Home() {
       }
       navigate(`/${padId}`)
     } catch (e) {
-      console.error('[pad] request failed', e)
       const code = (e as { code?: string })?.code
+      Sentry.logger.error('Home pad action failed', { action, padId, code: code ?? 'unknown' })
+      Sentry.captureException(e, { tags: { action } })
+      console.error('[pad] request failed', e)
       setError(`Something went wrong${code ? ` (${code})` : ''}. Please try again.`)
     } finally {
       setBusy(false)
+      if (action === 'create') setAttempt((n) => n + 1)
     }
   }
 
@@ -133,9 +140,10 @@ export default function Home() {
                   </SelectContent>
                 </Select>
               </div>
+              <Turnstile key={attempt} onToken={setToken} />
               {error && <p className="text-sm text-destructive">{error}</p>}
               <div className="flex gap-2">
-                <Button type="submit" disabled={busy || !padId} className="flex-1">
+                <Button type="submit" disabled={busy || !padId || !token} className="flex-1">
                   {busy && <Loader2 className="animate-spin" />}
                   Create {kind}
                 </Button>

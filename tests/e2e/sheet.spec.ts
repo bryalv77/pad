@@ -56,3 +56,28 @@ test('column width does not change when a cell is focused', async ({ page }) => 
   const after = await column.evaluate((el) => getComputedStyle(el).width)
   expect(after).toBe(before)
 })
+
+test('arrows move between cells', async ({ page }) => {
+  const cell = (a: string) => page.getByRole('textbox', { name: `Cell ${a}`, exact: true })
+  await cell('A1').click()
+  await page.keyboard.type('one')
+  await page.keyboard.press('ArrowRight')
+  await expect(cell('B1')).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.type('two')
+  await expect(cell('A1')).toHaveValue('two')
+})
+
+test('dragging a column border resizes it, and the sheet fills the viewport', async ({ page }) => {
+  const table = (await page.locator('table').boundingBox())!
+  expect(table.width).toBeGreaterThan(page.viewportSize()!.width - 20)
+
+  const header = page.locator('thead th').nth(1)
+  const before = (await header.boundingBox())!.width
+  const handle = (await page.getByRole('separator', { name: 'Resize column A' }).boundingBox())!
+  await page.mouse.move(handle.x + 3, handle.y + 5)
+  await page.mouse.down()
+  await page.mouse.move(handle.x + 83, handle.y + 5, { steps: 5 })
+  await page.mouse.up()
+  expect((await header.boundingBox())!.width).toBeCloseTo(before + 80, -1)
+})

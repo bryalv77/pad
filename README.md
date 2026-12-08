@@ -60,6 +60,16 @@ npm run deploy:cf
 
 The project is `pad` (`https://pad-anl.pages.dev`). `public/_redirects` keeps client-side
 routes working, and `public/_headers` carries the same security headers as Firebase Hosting.
-The Cloudflare build is static only — Firebase Auth, Database and App Check still run on
+The only server code is `functions/api/verify.ts` (see below) — Firebase Auth, Database and App Check still run on
 Firebase, so `pad-anl.pages.dev` had to be added to the reCAPTCHA key's allowed domains and
 to Firebase Auth → Settings → Authorized domains.
+
+### Robot check (Cloudflare Turnstile)
+
+Creating a pad requires passing Turnstile. `functions/api/verify.ts` validates the token and re-issues
+the session with a `human` claim; `database.rules.json` rejects creations without one from the last 2 minutes.
+
+- Site key (public): `VITE_TURNSTILE_SITE_KEY` in `.env`.
+- Pages secrets: `TURNSTILE_SECRET` (widget secret) and `FIREBASE_SIGNER` (JSON key of the role-less
+  `turnstile-signer` service account). Set with `wrangler pages secret put <name> --project-name pad`.
+- New domains must be added to the `pad` Turnstile widget and to the reCAPTCHA Enterprise key (App Check). Deploy the app before the rules.

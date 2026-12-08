@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { columnLabel, computeSheet, evaluateCell, parseCellRef } from '@/lib/formula'
+import {
+  canInsertCellRef,
+  columnLabel,
+  computeSheet,
+  evaluateCell,
+  extractFormulaRefs,
+  formatRangeRef,
+  parseCellRef,
+} from '@/lib/formula'
 
 const evalWith = (input: string, cells: Record<string, string> = { 'A1': input }) =>
   evaluateCell('A1', { ...cells, A1: input })
@@ -73,5 +81,34 @@ describe('computeSheet', () => {
   it('evaluates a formula that depends on another formula', () => {
     const cells = { A1: '10', A2: '=A1*2', A3: '=SUM(A1:A2)' }
     expect(computeSheet(cells)).toEqual({ A1: 10, A2: 20, A3: 30 })
+  })
+})
+
+describe('formula point-mode helpers', () => {
+  it('detects when a cell reference can be inserted at the caret', () => {
+    expect(canInsertCellRef('=', 1)).toBe(true)
+    expect(canInsertCellRef('=A1+', 4)).toBe(true)
+    expect(canInsertCellRef('=A1 + ', 6)).toBe(true)
+    expect(canInsertCellRef('=SUM(', 5)).toBe(true)
+    expect(canInsertCellRef('=SUM(A1,', 8)).toBe(true)
+    expect(canInsertCellRef('=SUM(A1:', 8)).toBe(true)
+    expect(canInsertCellRef('=A1', 3)).toBe(false)
+    expect(canInsertCellRef('=A1', 0)).toBe(false)
+    expect(canInsertCellRef('hello', 5)).toBe(false)
+  })
+
+  it('normalizes single cells and ranges', () => {
+    expect(formatRangeRef('A1', 'A1')).toBe('A1')
+    expect(formatRangeRef('A1', 'B3')).toBe('A1:B3')
+    expect(formatRangeRef('B3', 'A1')).toBe('A1:B3')
+    expect(formatRangeRef('C1', 'A3')).toBe('A1:C3')
+  })
+
+  it('extracts cell references and ranges without matching function names', () => {
+    expect(extractFormulaRefs('=SUM(A1:A3)+B2')).toEqual([
+      { from: 'A1', to: 'A3' },
+      { from: 'B2', to: 'B2' },
+    ])
+    expect(extractFormulaRefs('plain text')).toEqual([])
   })
 })

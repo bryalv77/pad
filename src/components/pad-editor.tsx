@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/react'
 import { useEditor, type Editor } from '@tiptap/react'
 import Image from '@tiptap/extension-image'
 import Placeholder from '@tiptap/extension-placeholder'
@@ -35,11 +36,18 @@ async function insertImages(editor: Editor, files: File[]) {
     try {
       const src = await imageToDataUrl(file)
       if (editor.getHTML().length + src.length > MAX_CONTENT) {
+        Sentry.logger.warn('Image rejected: pad size limit reached')
         toast.error('This pad is full. Remove some content or images first.')
         return
       }
       editor.chain().focus().setImage({ src }).run()
     } catch (e) {
+      if (e instanceof ImageError) {
+        Sentry.logger.warn('Image rejected', { reason: e.message })
+      } else {
+        Sentry.logger.error('Unexpected error inserting image')
+        Sentry.captureException(e, { tags: { action: 'insert_image' } })
+      }
       toast.error(e instanceof ImageError ? e.message : 'Could not add that image.')
     }
   }
@@ -91,7 +99,15 @@ export function PadEditor({
           await savePad(id, draftRef.current)
           dirty.current = false
           onStatus('saved')
-        } catch {
+        } catch (e) {
+          const code = (e as { code?: string })?.code ?? 'unknown'
+          Sentry.logger.error('Failed to save pad', {
+            padId: id,
+            kind: draftRef.current.kind,
+            contentLength: draftRef.current.content.length,
+            code,
+          })
+          Sentry.captureException(e, { tags: { action: 'save_pad', kind: draftRef.current.kind } })
           onStatus('error')
         }
       }, SAVE_DELAY)

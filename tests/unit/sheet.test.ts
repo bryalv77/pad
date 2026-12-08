@@ -40,4 +40,9 @@ describe('sheet model', () => {
     expect(sheet.cells.A2).toBe('second')
     expect(sheet.cells.A3).toBe('third')
   })
+
+  it('keeps valid column and row sizes and drops the rest', () => {
+    expect(normalizeSheet({ sizes: { A: 5000, r2: 40, B: 'wide', junk: 50 } }).sizes).toEqual({ A: 800, r2: 40 })
+    expect(normalizeSheet({})).not.toHaveProperty('sizes')
+  })
 })

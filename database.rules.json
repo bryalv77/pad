@@ -26,7 +26,7 @@
     "pads": {
       "$padId": {
         ".read": "auth != null && (data.exists() && (data.child('expiresAt').val() == 0 || data.child('expiresAt').val() > now))",
-        ".write": "auth != null && ((!data.exists() || (data.child('expiresAt').val() != 0 && data.child('expiresAt').val() <= now)) || ((data.exists() && (data.child('expiresAt').val() == 0 || data.child('expiresAt').val() > now)) && (newData.exists() || data.child('owner').val() == auth.uid)))",
+        ".write": "auth != null && (((!data.exists() || (data.child('expiresAt').val() != 0 && data.child('expiresAt').val() <= now)) && (!newData.exists() || (auth.token.human != null && auth.token.human > now - 120000))) || ((data.exists() && (data.child('expiresAt').val() == 0 || data.child('expiresAt').val() > now)) && (newData.exists() || data.child('owner').val() == auth.uid)))",
         ".validate": "$padId.matches(/^[a-z0-9][a-z0-9-]{3,38}[a-z0-9]$/) && (!newData.exists() || newData.hasChildren(['content', 'createdAt', 'expiresAt', 'updatedAt', 'owner']))",
         "content": {
           ".validate": "newData.isString() && newData.val().length <= 1000000"
@@ -50,6 +50,11 @@
           },
           "cols": {
             ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 26"
+          },
+          "sizes": {
+            "$key": {
+              ".validate": "newData.isNumber() && newData.val() >= 24 && newData.val() <= 800"
+            }
           },
           "cells": {
             "$cell": {

@@ -1,6 +1,7 @@
+import * as Sentry from '@sentry/react'
 import { initializeApp } from 'firebase/app'
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
-import { getAuth, signInAnonymously } from 'firebase/auth'
+import { getAuth, signInAnonymously, signInWithCustomToken } from 'firebase/auth'
 import { getDatabase } from 'firebase/database'
 
 const app = initializeApp({
@@ -33,6 +34,7 @@ if (siteKey) {
 function explainAppCheckFailure(error: unknown) {
   const code = (error as { code?: string })?.code ?? ''
   if (!/app-?check/i.test(code)) return
+  Sentry.logger.error('App Check verification failed', { origin: location.origin, code })
   console.error(
     `[pad] App Check could not verify ${location.origin}. ` +
       'Add this domain to the allowed domains of the reCAPTCHA Enterprise key set in VITE_RECAPTCHA_SITE_KEY ' +
@@ -50,12 +52,31 @@ let session: Promise<string> | undefined
 export function ensureUser(): Promise<string> {
   session ??= (async () => {
     await auth.authStateReady()
+    const isNew = !auth.currentUser
     const user = auth.currentUser ?? (await signInAnonymously(auth)).user
+    if (isNew) Sentry.logger.info('Anonymous Firebase session created', { uid: user.uid })
     return user.uid
   })().catch((e) => {
     session = undefined
     explainAppCheckFailure(e)
+    Sentry.captureException(e, { tags: { action: 'anonymous_auth' } })
     throw e
   })
   return session
+}
+
+/** Trades a Turnstile token for a short-lived `human` claim on this session, which the rules require to create a pad. */
+export async function proveHuman(turnstileToken: string) {
+  // Absolute: the function only runs on Cloudflare Pages, not on Firebase Hosting or the dev server.
+  const res = await fetch('https://pad.bryanalvarado.com/api/verify', {
+    method: 'POST',
+    body: JSON.stringify({ idToken: await auth.currentUser!.getIdToken(), token: turnstileToken }),
+  })
+  if (!res.ok) {
+    Sentry.logger.warn('Human verification rejected', { status: res.status })
+    throw Object.assign(new Error('Robot check rejected'), { code: `robot-check-${res.status}` })
+  }
+  const { customToken } = (await res.json()) as { customToken: string }
+  await signInWithCustomToken(auth, customToken)
+  Sentry.logger.info('Human verification succeeded')
 }

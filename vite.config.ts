@@ -13,6 +13,7 @@ export default defineConfig({
           groups: [
             { name: 'firebase', test: /node_modules[\\/](@firebase|firebase)[\\/]/ },
             { name: 'editor', test: /node_modules[\\/](@tiptap|prosemirror-[^\\/]+|linkifyjs)[\\/]/ },
+            { name: 'sentry', test: /node_modules[\\/]@sentry[\\/]/ },
           ],
         },
       },

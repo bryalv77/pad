@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/react'
 import { Cloud, Copy, Loader2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -31,16 +32,21 @@ export default function PadPage() {
     }
     getPad(id)
       .then((pad) => !cancelled && setState(pad ? { kind: 'ready', pad } : { kind: 'missing' }))
-      .catch(() => !cancelled && setState({ kind: 'error' }))
+      .catch((e) => {
+        Sentry.logger.error('Failed to load pad', { padId: id })
+        Sentry.captureException(e, { tags: { action: 'load_pad' } })
+        if (!cancelled) setState({ kind: 'error' })
+      })
     return () => {
       cancelled = true
     }
   }, [id])
 
   const onGone = useCallback(() => {
+    Sentry.logger.info('Pad expired or deleted while open', { padId: id })
     toast.error('This pad has expired or was deleted.')
     navigate('/')
-  }, [navigate])
+  }, [id, navigate])
 
   async function copyLink() {
     try {

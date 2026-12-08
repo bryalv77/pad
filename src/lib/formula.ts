@@ -242,3 +242,41 @@ export function computeSheet(cells: Record<string, string>): Record<string, Cell
   for (const address_ of Object.keys(cells)) result[address_] = evaluateCell(address_, cells)
   return result
 }
+
+const REF_PREFIX_CHARS = new Set(['=', '+', '-', '*', '/', '(', ',', ':'])
+
+/** True when a formula's caret sits right after `=`, an operator, `(`, `,`, or `:`. */
+export function canInsertCellRef(formula: string, caret: number): boolean {
+  if (!formula.startsWith('=') || caret < 1) return false
+  let i = caret - 1
+  while (i >= 0 && /\s/.test(formula[i])) i--
+  return i >= 0 && REF_PREFIX_CHARS.has(formula[i])
+}
+
+/** Normalizes two cell addresses into either a single ref (`A1`) or top-left:bottom-right range (`A1:B3`). */
+export function formatRangeRef(from: string, to: string): string {
+  if (from === to) return from
+  const a = parseCellRef(from)
+  const b = parseCellRef(to)
+  if (!a || !b) return `${from}:${to}`
+  const topLeft = address(Math.min(a.row, b.row), Math.min(a.col, b.col))
+  const bottomRight = address(Math.max(a.row, b.row), Math.max(a.col, b.col))
+  return `${topLeft}:${bottomRight}`
+}
+
+/** Extracts cell references and ranges from a formula for visual highlighting. */
+export function extractFormulaRefs(formula: string): Array<{ from: string; to: string }> {
+  if (!formula.startsWith('=')) return []
+  const refs: Array<{ from: string; to: string }> = []
+  const pattern = /\b([A-Za-z]+[1-9]\d*)(?::([A-Za-z]+[1-9]\d*))?\b(?!\s*\()/g
+  let match: RegExpExecArray | null
+  while ((match = pattern.exec(formula.slice(1))) !== null) {
+    const from = match[1].toUpperCase()
+    const to = (match[2] ?? match[1]).toUpperCase()
+    if (parseCellRef(from) && parseCellRef(to)) {
+      refs.push({ from, to })
+    }
+  }
+  return refs
+}
+

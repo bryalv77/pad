@@ -38,8 +38,8 @@ export function PadEditorSurface({
   onFiles,
 }: Props) {
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col sm:p-4">
-      <div className="flex flex-1 flex-col overflow-hidden border bg-card shadow-sm sm:rounded-xl">
+    <div className={`mx-auto flex w-full flex-1 flex-col ${draft.kind === 'sheet' ? '' : 'max-w-4xl sm:p-4'}`}>
+      <div className={`flex flex-1 flex-col overflow-hidden bg-card ${draft.kind === 'sheet' ? '' : 'border shadow-sm sm:rounded-xl'}`}>
         <input
           ref={fileInput}
           type="file"

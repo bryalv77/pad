@@ -4,6 +4,8 @@ export interface SheetData {
   cells: Record<string, string>
   rows: number
   cols: number
+  /** Resized columns (`A`) and rows (`r1`), in px. */
+  sizes?: Record<string, number>
 }
 
 export const DEFAULT_ROWS = 20
@@ -16,6 +18,12 @@ export const emptySheet = (): SheetData => ({ cells: {}, rows: DEFAULT_ROWS, col
 const clamp = (value: number, min: number, max: number, fallback: number) =>
   Number.isFinite(value) ? Math.max(min, Math.min(max, Math.round(value))) : fallback
 
+export const DEFAULT_COL_WIDTH = 96
+export const DEFAULT_ROW_HEIGHT = 32
+
+export const clampSize = (key: string, px: number) =>
+  key.startsWith('r') ? clamp(px, 24, 400, DEFAULT_ROW_HEIGHT) : clamp(px, 40, 800, DEFAULT_COL_WIDTH)
+
 /** Normalize stored sheet data and drop anything malformed. */
 export function normalizeSheet(value: unknown): SheetData {
   const stored = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
@@ -26,8 +34,16 @@ export function normalizeSheet(value: unknown): SheetData {
       else if (typeof raw === 'number' && Number.isFinite(raw)) cells[address] = String(raw)
     }
   }
+  const sizes: Record<string, number> = {}
+  if (stored.sizes && typeof stored.sizes === 'object') {
+    for (const [key, px] of Object.entries(stored.sizes)) {
+      if (/^([A-Z]|r\d+)$/.test(key) && typeof px === 'number') sizes[key] = clampSize(key, px)
+    }
+  }
   return {
     cells,
+    // Omitted when empty: Firebase rejects `undefined`.
+    ...(Object.keys(sizes).length ? { sizes } : {}),
     rows: clamp(Number(stored.rows), 5, MAX_ROWS, DEFAULT_ROWS),
     cols: clamp(Number(stored.cols), 1, MAX_COLS, DEFAULT_COLS),
   }

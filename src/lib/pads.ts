@@ -1,5 +1,6 @@
+import * as Sentry from '@sentry/react'
 import { get, onValue, ref, serverTimestamp, update } from 'firebase/database'
-import { db, ensureUser } from '@/lib/firebase'
+import { db, ensureUser, proveHuman } from '@/lib/firebase'
 import { DEFAULT_FONT, type FontId } from '@/lib/fonts'
 import type { PadKind } from '@/lib/pad-format'
 import type { SheetData } from '@/lib/sheet'
@@ -79,19 +80,26 @@ const serverTimeOffset = () =>
 export type { CreateResult } from '@/lib/cooldown'
 
 /** Atomically creates a pad and bumps the caller's quota. The database rules enforce every limit. */
-export async function createPad(id: string, duration: Duration, kind: PadKind = 'pad'): Promise<CreateResult> {
+export async function createPad(id: string, duration: Duration, turnstileToken: string, kind: PadKind = 'pad'): Promise<CreateResult> {
   const uid = await ensureUser()
+  await proveHuman(turnstileToken)
   await purgeOwnExpired(uid)
   const quota = (await get(ref(db, `quota/${uid}`))).val() as { count?: number; last?: number } | null
   const count = quota?.count ?? 0
-  if (count >= MAX_PADS_PER_USER) return { status: 'limit' }
+  if (count >= MAX_PADS_PER_USER) {
+    Sentry.logger.warn('Pad creation blocked: quota limit reached', { padId: id, kind, quotaCount: count })
+    return { status: 'limit' }
+  }
 
   // Use Firebase's server time: a skewed device clock must not make the client
   // think the cooldown ended while the rules still reject the write.
   const offset = await serverTimeOffset()
   const serverNow = Date.now() + offset
   const remaining = cooldownRemaining(quota?.last ?? null, serverNow)
-  if (remaining > 0) return { status: 'slow', waitMs: remaining }
+  if (remaining > 0) {
+    Sentry.logger.warn('Pad creation blocked: cooldown active', { padId: id, kind, waitMs: remaining })
+    return { status: 'slow', waitMs: remaining }
+  }
 
   const now = serverNow
   const expiresAt = duration === 'forever' ? 0 : now + (duration === '1d' ? 1 : 60) * DAY - 60_000
@@ -113,17 +121,27 @@ export async function createPad(id: string, duration: Duration, kind: PadKind = 
       [`quota/${uid}/last`]: serverTimestamp(),
       [`quota/${uid}/pads/${id}`]: expiresAt,
     })
+    Sentry.logger.info('Pad created', { padId: id, kind, duration, quotaCount: count + 1 })
     return { status: 'created' }
   } catch (e) {
     if (!isDenied(e)) throw e
     // Denied: either the name is taken, or something in the write failed validation.
-    if (await getPad(id)) return { status: 'taken' }
+    if (await getPad(id)) {
+      Sentry.logger.info('Pad creation rejected: name already taken', { padId: id, kind })
+      return { status: 'taken' }
+    }
     const last = ((await get(ref(db, `quota/${uid}/last`))).val() as number | null) ?? null
     const remaining = cooldownRemaining(last, serverNow)
-    if (remaining > 0) return { status: 'slow', waitMs: remaining }
+    if (remaining > 0) {
+      Sentry.logger.warn('Pad creation rejected by rules: cooldown active', { padId: id, kind, waitMs: remaining })
+      return { status: 'slow', waitMs: remaining }
+    }
     // Not a rate limit — surface the real rejection instead of blaming the user's speed.
+    const code = (e as { code?: string })?.code ?? 'unknown'
+    Sentry.logger.error('Pad creation rejected by database rules', { padId: id, kind, duration, code })
+    Sentry.captureException(e, { tags: { action: 'create_pad', kind } })
     console.error('[pad] create rejected', e)
-    return { status: 'error', code: (e as { code?: string })?.code ?? 'unknown' }
+    return { status: 'error', code }
   }
 }
 
@@ -160,5 +178,8 @@ async function purgeOwnExpired(uid: string) {
     // If someone else has since reused the name, the pad delete is denied; just drop our index entry.
     await update(ref(db), { ...index, [`pads/${id}`]: null }).catch(() => update(ref(db), index).catch(() => {}))
   }
-  if (purged) await update(ref(db), { [`quota/${uid}/count`]: alive }).catch(() => {})
+  if (purged) {
+    Sentry.logger.info('Purged expired pads from quota', { remainingCount: alive })
+    await update(ref(db), { [`quota/${uid}/count`]: alive }).catch(() => {})
+  }
 }
