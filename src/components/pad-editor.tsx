@@ -15,12 +15,14 @@ import {
   toPadMode,
   toRichMode,
   toSheetMode,
+  toSlidesMode,
   toWhiteboardMode,
   type PadDraft,
   type PadKind,
 } from '@/lib/pad-format'
 import { isExpired, MAX_CONTENT, padRef, savePad, type Pad } from '@/lib/pads'
 import type { SheetData } from '@/lib/sheet'
+import type { SlidesData } from '@/lib/slides/types'
 import type { WhiteboardData } from '@/lib/whiteboard/types'
 
 export type SaveStatus = 'saved' | 'saving' | 'error'
@@ -34,6 +36,7 @@ interface Props {
   initialKind?: PadKind
   initialSheet?: SheetData | null
   initialBoard?: WhiteboardData | string | null
+  initialSlides?: SlidesData | string | null
   onStatus: (status: SaveStatus) => void
   onGone: () => void
 }
@@ -75,6 +78,7 @@ export function PadEditor({
   initialKind,
   initialSheet,
   initialBoard,
+  initialSlides,
   onStatus,
   onGone,
 }: Props) {
@@ -87,6 +91,7 @@ export function PadEditor({
       kind: initialKind,
       sheet: initialSheet,
       board: initialBoard,
+      slides: initialSlides,
     }),
   )
   const draftRef = useRef(draft)
@@ -171,7 +176,9 @@ export function PadEditor({
         ? toSheetMode(current)
         : resolved === 'whiteboard'
           ? toWhiteboardMode(current)
-          : toPadMode(current)
+          : resolved === 'slides'
+            ? toSlidesMode(current)
+            : toPadMode(current)
     commit(next)
     if (next.kind === 'pad') editor?.commands.setContent(next.content, { emitUpdate: false })
   }
@@ -182,6 +189,10 @@ export function PadEditor({
 
   function changeBoard(board: WhiteboardData) {
     commit({ board, kind: 'whiteboard' })
+  }
+
+  function changeSlides(slides: SlidesData) {
+    commit({ slides, kind: 'slides' })
   }
 
   async function importDoc(file: File) {
@@ -233,6 +244,7 @@ export function PadEditor({
       onSwitchKind={switchKind}
       onSheetChange={changeSheet}
       onBoardChange={changeBoard}
+      onSlidesChange={changeSlides}
       onPickImage={() => fileInput.current?.click()}
       onFiles={(files) => void insertImages(editor, imageFiles(files))}
       onImportDocument={(file) => void importDoc(file)}

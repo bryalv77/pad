@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/react'
-import { FileSpreadsheet, FileText, Loader2, PenTool } from 'lucide-react'
+import { FileSpreadsheet, FileText, Loader2, PenTool, Presentation } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from '@/components/header'
@@ -102,7 +102,7 @@ export default function Home() {
               </div>
               <div className="flex flex-col gap-2">
                 <Label>What are you making?</Label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <Button
                     type="button"
                     variant={kind === 'pad' ? 'default' : 'outline'}
@@ -129,6 +129,15 @@ export default function Home() {
                     className="gap-1.5"
                   >
                     <PenTool className="size-3.5" /> Board
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={kind === 'slides' ? 'default' : 'outline'}
+                    aria-pressed={kind === 'slides'}
+                    onClick={() => setKind('slides')}
+                    className="gap-1.5"
+                  >
+                    <Presentation className="size-3.5" /> Slides
                   </Button>
                 </div>
               </div>

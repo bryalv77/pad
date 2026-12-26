@@ -106,6 +106,7 @@ export default function PadPage() {
         initialKind={state.pad.kind}
         initialSheet={state.pad.sheet}
         initialBoard={state.pad.board}
+        initialSlides={state.pad.slides}
         onStatus={setStatus}
         onGone={onGone}
       />

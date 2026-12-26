@@ -185,3 +185,51 @@
 .sheet-range-left { border-left: 2px solid var(--ring); }
 .sheet-range-bottom { border-bottom: 2px solid var(--ring); }
 .sheet-range-right { border-right: 2px solid var(--ring); }
+
+/* Slide transitions & object animations */
+@keyframes slideFade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes slidePush { from { transform: translateX(100%); opacity: 0.6 } to { transform: translateX(0); opacity: 1 } }
+@keyframes slideWipe { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes slideSplit { from { clip-path: inset(0 50% 0 50%) } to { clip-path: inset(0 0 0 0) } }
+@keyframes slideReveal { from { transform: translateX(35%); opacity: 0 } to { transform: translateX(0); opacity: 1 } }
+@keyframes slideCover { from { transform: translateY(100%) } to { transform: translateY(0) } }
+@keyframes slideUncover { from { transform: scale(1.06); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+@keyframes slideZoom { from { transform: scale(0.84); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+@keyframes slideFlip { from { transform: perspective(900px) rotateY(-85deg); opacity: 0.2 } to { transform: perspective(900px) rotateY(0); opacity: 1 } }
+@keyframes slideCube { from { transform: perspective(1000px) rotateX(-75deg); opacity: 0.2 } to { transform: perspective(1000px) rotateX(0); opacity: 1 } }
+@keyframes slideDissolve { from { opacity: 0; filter: blur(6px) } to { opacity: 1; filter: blur(0) } }
+@keyframes slideBlinds { from { clip-path: inset(0 0 100% 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes slideMorph { from { opacity: 0.35; transform: scale(0.97) } to { opacity: 1; transform: scale(1) } }
+
+.slide-trans-fade { animation: slideFade 450ms ease both; }
+.slide-trans-push { animation: slidePush 450ms cubic-bezier(.22,1,.36,1) both; }
+.slide-trans-wipe { animation: slideWipe 450ms ease both; }
+.slide-trans-split { animation: slideSplit 450ms ease both; }
+.slide-trans-reveal { animation: slideReveal 450ms ease both; }
+.slide-trans-cover { animation: slideCover 450ms cubic-bezier(.22,1,.36,1) both; }
+.slide-trans-uncover { animation: slideUncover 450ms ease both; }
+.slide-trans-zoom { animation: slideZoom 450ms cubic-bezier(.22,1,.36,1) both; }
+.slide-trans-flip { animation: slideFlip 550ms ease both; }
+.slide-trans-cube { animation: slideCube 550ms ease both; }
+.slide-trans-dissolve { animation: slideDissolve 500ms ease both; }
+.slide-trans-blinds { animation: slideBlinds 450ms ease both; }
+.slide-trans-morph { animation: slideMorph 550ms cubic-bezier(.22,1,.36,1) both; }
+
+@keyframes animFlyIn { from { transform: translateY(48px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+@keyframes animFloatIn { from { transform: translateY(18px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+@keyframes animBounceIn { 0% { transform: scale(0.5); opacity: 0 } 65% { transform: scale(1.06); opacity: 1 } 100% { transform: scale(1); opacity: 1 } }
+@keyframes animPulse { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.08) } }
+@keyframes animSpin { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
+@keyframes animShake { 0%, 100% { transform: translateX(0) } 25% { transform: translateX(-8px) } 75% { transform: translateX(8px) } }
+
+.slide-anim-appear { animation: slideFade 120ms linear both; }
+.slide-anim-fadeIn { animation: slideFade 500ms ease both; }
+.slide-anim-flyIn { animation: animFlyIn 500ms cubic-bezier(.22,1,.36,1) both; }
+.slide-anim-floatIn { animation: animFloatIn 600ms ease both; }
+.slide-anim-zoomIn { animation: slideZoom 450ms ease both; }
+.slide-anim-wipeIn { animation: slideWipe 450ms ease both; }
+.slide-anim-bounceIn { animation: animBounceIn 600ms ease both; }
+.slide-anim-pulse { animation: animPulse 600ms ease both; }
+.slide-anim-grow { animation: animPulse 700ms ease both; }
+.slide-anim-spin { animation: animSpin 650ms ease both; }
+.slide-anim-shake { animation: animShake 450ms ease both; }

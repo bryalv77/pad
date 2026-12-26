@@ -1,0 +1,7 @@
+nodeLinker: hoisted
+allowBuilds:
+  "@firebase/util": true
+  "esbuild": true
+  "fsevents": true
+  "protobufjs": true
+  "workerd": true

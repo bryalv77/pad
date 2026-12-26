@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_FONT } from '@/lib/fonts'
 import { setCell } from '@/lib/sheet'
-import { draftFromPad, toMarkdownMode, toPadMode, toRichMode, toSheetMode, toWhiteboardMode } from '@/lib/pad-format'
+import { draftFromPad, toMarkdownMode, toPadMode, toRichMode, toSheetMode, toSlidesMode, toWhiteboardMode } from '@/lib/pad-format'
 
 describe('pad format', () => {
   it('fills in defaults for pads saved before fonts and markdown existed', () => {
@@ -14,6 +14,7 @@ describe('pad format', () => {
       kind: 'pad',
       sheet: null,
       board: null,
+      slides: null,
     })
   })
 
@@ -103,5 +104,36 @@ describe('pad format', () => {
     expect(draft.kind).toBe('whiteboard')
     expect(draft.board?.items).toHaveLength(1)
     expect(draft.board?.items[0].text).toBe('Saved note')
+  })
+
+  it('converts a pad into slides and flattens slides back into a pad', () => {
+    const draft = draftFromPad({ content: '<h1>Quarterly Plan</h1><p>Grow users</p><p>Launch Slides</p>' })
+    const deckDraft = toSlidesMode(draft)
+    expect(deckDraft.kind).toBe('slides')
+    expect(deckDraft.sheet).toBeNull()
+    expect(deckDraft.board).toBeNull()
+    expect(deckDraft.slides?.slides.length).toBeGreaterThanOrEqual(2)
+
+    const back = toPadMode(deckDraft)
+    expect(back.kind).toBe('pad')
+    expect(back.slides).toBeNull()
+    expect(back.content).toContain('Quarterly Plan')
+    expect(back.content).toContain('Launch Slides')
+  })
+
+  it('hydrates slides drafts from serialized JSON strings', () => {
+    const draft = draftFromPad({
+      kind: 'slides',
+      slides: JSON.stringify({
+        version: 1,
+        aspect: '16:9',
+        themeId: 'midnight',
+        variantIdx: 1,
+        slides: [{ id: 's1', layout: 'title', elements: [{ id: 'e1', type: 'text', x: 50, y: 50, w: 400, h: 80, text: 'Deck Title' }] }],
+      }),
+    })
+    expect(draft.kind).toBe('slides')
+    expect(draft.slides?.themeId).toBe('midnight')
+    expect(draft.slides?.slides[0].elements[0].text).toBe('Deck Title')
   })
 })

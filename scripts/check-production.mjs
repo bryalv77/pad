@@ -2,8 +2,8 @@
 /**
  * Production readiness checks for Pad.
  *
- *   npm run check:prod            build + verify local dist artifacts/config
- *   npm run check:live            additionally verify the deployed site
+ *   pnpm run check:prod            build + verify local dist artifacts/config
+ *   pnpm run check:live            additionally verify the deployed site
  *   node scripts/check-production.mjs --url https://example.com
  */
 import { readFileSync, statSync } from 'node:fs'
@@ -47,7 +47,7 @@ try {
   html = read('dist/index.html').text
   record('dist/index.html exists', true)
 } catch {
-  record('dist/index.html exists', false, 'run npm run build first')
+  record('dist/index.html exists', false, 'run pnpm run build first')
 }
 
 const requiredAssets = [

@@ -4,6 +4,8 @@ import { db, ensureUser, proveHuman } from '@/lib/firebase'
 import { DEFAULT_FONT, type FontId } from '@/lib/fonts'
 import type { PadKind } from '@/lib/pad-format'
 import type { SheetData } from '@/lib/sheet'
+import { emptySlidesDeck, serializeSlides } from '@/lib/slides/model'
+import type { SlidesData } from '@/lib/slides/types'
 import { emptyWhiteboard, serializeWhiteboard } from '@/lib/whiteboard/model'
 import type { WhiteboardData } from '@/lib/whiteboard/types'
 import { cooldownRemaining, type CreateResult } from '@/lib/cooldown'
@@ -27,6 +29,8 @@ export interface Pad {
   sheet: SheetData | null
   /** Present only when kind is 'whiteboard' (JSON string in RTDB). */
   board?: string | WhiteboardData | null
+  /** Present only when kind is 'slides' (JSON string in RTDB). */
+  slides?: string | SlidesData | null
   createdAt: number
   updatedAt: number
   /** Epoch ms, or 0 when the pad never expires. */
@@ -117,6 +121,7 @@ export async function createPad(id: string, duration: Duration, turnstileToken: 
         kind,
         ...(kind === 'sheet' ? { sheet: { cells: {}, rows: 20, cols: 8 } } : {}),
         ...(kind === 'whiteboard' ? { board: serializeWhiteboard(emptyWhiteboard()) } : {}),
+        ...(kind === 'slides' ? { slides: serializeSlides(emptySlidesDeck()) } : {}),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
         expiresAt,
@@ -158,6 +163,7 @@ export interface PadSave {
   kind: PadKind
   sheet: SheetData | null
   board: WhiteboardData | null
+  slides: SlidesData | null
 }
 
 export const savePad = (id: string, data: PadSave) => {
@@ -165,10 +171,15 @@ export const savePad = (id: string, data: PadSave) => {
   if (serializedBoard && serializedBoard.length > MAX_CONTENT) {
     return Promise.reject(new Error('Whiteboard exceeds the 1 MB storage limit.'))
   }
+  const serializedSlides = data.slides ? serializeSlides(data.slides) : null
+  if (serializedSlides && serializedSlides.length > MAX_CONTENT) {
+    return Promise.reject(new Error('Slides presentation exceeds the 1 MB storage limit.'))
+  }
   return update(padRef(id), {
     ...data,
     sheet: data.sheet ?? null,
     board: serializedBoard,
+    slides: serializedSlides,
     updatedAt: serverTimestamp(),
   })
 }

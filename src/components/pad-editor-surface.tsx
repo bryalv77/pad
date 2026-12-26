@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/react'
 import { EditorContent } from '@tiptap/react'
-import { FileSpreadsheet, FileText, Loader2, PenTool } from 'lucide-react'
+import { FileSpreadsheet, FileText, Loader2, PenTool, Presentation } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type RefObject } from 'react'
 import { DocFindBar } from '@/components/doc-find-bar'
 import { FontPicker } from '@/components/font-picker'
@@ -11,9 +11,11 @@ import { fontStack, type FontId } from '@/lib/fonts'
 import { IMAGE_ACCEPT } from '@/lib/image'
 import type { PadDraft, PadKind } from '@/lib/pad-format'
 import type { SheetData } from '@/lib/sheet'
+import type { SlidesData } from '@/lib/slides/types'
 import type { WhiteboardData } from '@/lib/whiteboard/types'
 
 const Whiteboard = lazy(() => import('@/components/whiteboard/whiteboard'))
+const Slides = lazy(() => import('@/components/slides/slides'))
 
 interface Props {
   draft: PadDraft
@@ -26,6 +28,7 @@ interface Props {
   onSwitchKind: (kind: PadKind) => void
   onSheetChange: (sheet: SheetData) => void
   onBoardChange: (board: WhiteboardData) => void
+  onSlidesChange: (slides: SlidesData) => void
   onPickImage: () => void
   onFiles: (files: FileList | null) => void
   onImportDocument?: (file: File) => void
@@ -43,13 +46,14 @@ export function PadEditorSurface({
   onSwitchKind,
   onSheetChange,
   onBoardChange,
+  onSlidesChange,
   onPickImage,
   onFiles,
   onImportDocument,
 }: Props) {
   const [findState, setFindState] = useState<{ open: boolean; replace: boolean }>({ open: false, replace: false })
   const isRichDoc = draft.kind === 'pad' && !draft.markdownMode
-  const isFullWidth = draft.kind === 'sheet' || draft.kind === 'whiteboard'
+  const isFullWidth = draft.kind === 'sheet' || draft.kind === 'whiteboard' || draft.kind === 'slides'
 
   useEffect(() => {
     if (!isRichDoc) return
@@ -83,7 +87,7 @@ export function PadEditorSurface({
           }}
         />
         <div className="flex flex-wrap items-center gap-2 border-b bg-card px-2 py-1.5 print:hidden">
-          {draft.kind !== 'whiteboard' && (
+          {draft.kind !== 'whiteboard' && draft.kind !== 'slides' && (
             <>
               <FontPicker value={draft.font} onChange={onFontChange} />
               <div className="mx-1 h-5 w-px bg-border" />
@@ -120,6 +124,16 @@ export function PadEditorSurface({
             >
               <PenTool className="size-3.5" /> Whiteboard
             </button>
+            <button
+              type="button"
+              aria-label="Slides mode"
+              aria-pressed={draft.kind === 'slides'}
+              onClick={() => onSwitchKind('slides')}
+              data-active={draft.kind === 'slides'}
+              className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium hover:bg-muted/70 data-[active=true]:bg-muted"
+            >
+              <Presentation className="size-3.5" /> Slides
+            </button>
           </div>
           {draft.kind === 'pad' && (
             <>
@@ -137,7 +151,17 @@ export function PadEditorSurface({
             </>
           )}
         </div>
-        {draft.kind === 'whiteboard' && draft.board ? (
+        {draft.kind === 'slides' && draft.slides ? (
+          <Suspense
+            fallback={
+              <div className="flex flex-1 items-center justify-center p-8 text-muted-foreground">
+                <Loader2 className="size-5 animate-spin" />
+              </div>
+            }
+          >
+            <Slides slides={draft.slides} deckName={padName} onChange={onSlidesChange} />
+          </Suspense>
+        ) : draft.kind === 'whiteboard' && draft.board ? (
           <Suspense
             fallback={
               <div className="flex flex-1 items-center justify-center p-8 text-muted-foreground">

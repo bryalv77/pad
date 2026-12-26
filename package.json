@@ -8,13 +8,13 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "check:prod": "npm run build && node scripts/check-production.mjs",
+    "check:prod": "pnpm run build && node scripts/check-production.mjs",
     "check:live": "node scripts/check-production.mjs --url https://pad.bryanalvarado.com",
     "lighthouse": "node scripts/lighthouse.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "deploy:cf": "npm run build && wrangler pages deploy dist --project-name pad --branch main"
+    "deploy:cf": "pnpm run build && wrangler pages deploy dist --project-name pad --branch main"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -72,5 +72,12 @@
     "vite": "^8.3.0",
     "vitest": "^5.1.0",
     "wrangler": "^4.163.0"
+  },
+  "packageManager": "pnpm@12.18.0",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "onFail": "error"
+    }
   }
 }

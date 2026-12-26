@@ -5,8 +5,8 @@ A simple shared notepad. Built with React + Vite, backed by Firebase Realtime Da
 ## Develop
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 Copy `.env.example` to `.env` and fill in the Firebase / reCAPTCHA values.
@@ -20,16 +20,16 @@ Copy `.env.example` to `.env` and fill in the Firebase / reCAPTCHA values.
 ## Tests
 
 ```bash
-npm test          # Vitest unit + component tests (TDD coverage for fonts, markdown, formulas, sheets)
-npm run test:e2e  # Playwright browser tests against a local harness + the live home page
+pnpm test          # Vitest unit + component tests (TDD coverage for fonts, markdown, formulas, sheets)
+pnpm run test:e2e  # Playwright browser tests against a local harness + the live home page
 ```
 
 ## Production readiness
 
 ```bash
-npm run check:prod   # build, then verify dist artifacts, SEO metadata, security config and bundled safeguards
-npm run check:live   # verify the deployed site: headers, metadata, assets and MIME types
-npm run lighthouse   # Lighthouse audit of https://pad.bryanalvarado.com/ → lighthouse-report.html
+pnpm run check:prod   # build, then verify dist artifacts, SEO metadata, security config and bundled safeguards
+pnpm run check:live   # verify the deployed site: headers, metadata, assets and MIME types
+pnpm run lighthouse   # Lighthouse audit of https://pad.bryanalvarado.com/ → lighthouse-report.html
 ```
 
 `check:prod` and `check:live` exit non-zero on any failure, so they can be used in CI.
@@ -48,14 +48,14 @@ The remaining Best Practices deductions are all inherent to Firebase App Check w
 Firebase (hosting + database rules):
 
 ```bash
-npm run build
+pnpm run build
 firebase deploy --only hosting,database --project pad-note
 ```
 
 Cloudflare Pages (free static hosting, direct upload — no Git connection needed):
 
 ```bash
-npm run deploy:cf
+pnpm run deploy:cf
 ```
 
 The project is `pad` (`https://pad-anl.pages.dev`). `public/_redirects` keeps client-side
