@@ -1,13 +1,9 @@
 import { useEditor } from '@tiptap/react'
-import Image from '@tiptap/extension-image'
-import Placeholder from '@tiptap/extension-placeholder'
-import TaskItem from '@tiptap/extension-task-item'
-import TaskList from '@tiptap/extension-task-list'
-import TextAlign from '@tiptap/extension-text-align'
-import StarterKit from '@tiptap/starter-kit'
 import { createRoot } from 'react-dom/client'
 import { useRef, useState } from 'react'
 import { PadEditorSurface } from '@/components/pad-editor-surface'
+import { importDocumentFile } from '@/lib/doc-io'
+import { padExtensions } from '@/lib/editor-extensions'
 import type { FontId } from '@/lib/fonts'
 import { markdownToHtml } from '@/lib/markdown'
 import { draftFromPad, toMarkdownMode, toPadMode, toRichMode, toSheetMode, type PadDraft } from '@/lib/pad-format'
@@ -22,14 +18,7 @@ function Harness() {
   const fileInput = useRef<HTMLInputElement>(null)
 
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      Image.configure({ allowBase64: true }),
-      Placeholder.configure({ placeholder: 'Start typing…' }),
-    ],
+    extensions: padExtensions(),
     content: draft.content,
   })
 
@@ -54,6 +43,12 @@ function Harness() {
     if (next.kind === 'pad') editor.commands.setContent(next.content, { emitUpdate: false })
   }
 
+  const importDoc = async (file: File) => {
+    const html = await importDocumentFile(file)
+    editor.commands.setContent(html, { emitUpdate: false })
+    commit({ content: editor.getHTML(), markdown: '', markdownMode: false })
+  }
+
   return (
     <div data-font={draft.font} data-mode={draft.markdownMode ? 'markdown' : 'rich'} data-kind={draft.kind}>
       <PadEditorSurface
@@ -67,6 +62,7 @@ function Harness() {
         onSheetChange={(sheet) => commit({ sheet, kind: 'sheet' })}
         onPickImage={() => fileInput.current?.click()}
         onFiles={() => {}}
+        onImportDocument={(file) => void importDoc(file)}
       />
       <output data-testid="saved" data-saved={JSON.stringify(saved)} />
     </div>

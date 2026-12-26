@@ -166,3 +166,22 @@
 }
 .pad-prose img { max-width: 100%; height: auto; border-radius: 0.5rem; display: block; margin: 1rem 0; }
 .pad-prose img.ProseMirror-selectednode { outline: 2px solid var(--ring); outline-offset: 2px; }
+.pad-prose table { border-collapse: collapse; width: 100%; margin: 1rem 0; table-layout: fixed; }
+.pad-prose th, .pad-prose td { border: 1px solid var(--border); padding: 0.4rem 0.65rem; vertical-align: top; min-width: 3rem; position: relative; }
+.pad-prose th { background: var(--muted); font-weight: 600; text-align: left; }
+.pad-prose .selectedCell::after { content: ''; position: absolute; inset: 0; background: color-mix(in oklch, var(--ring) 16%, transparent); pointer-events: none; }
+.pad-prose mark { border-radius: 0.2rem; padding: 0 0.15rem; }
+.pad-prose sub, .pad-prose sup { font-size: 0.75em; }
+
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .pad-prose { padding: 0 !important; min-height: auto !important; }
+}
+
+/* Sheet selection: a tint over the range, the active cell outlined, and a border on the range's outer edges. */
+.sheet-range-tint { background-color: color-mix(in oklch, var(--ring) 14%, transparent); }
+.sheet-range-active { box-shadow: inset 0 0 0 1px var(--ring); }
+.sheet-range-top { border-top: 2px solid var(--ring); }
+.sheet-range-left { border-left: 2px solid var(--ring); }
+.sheet-range-bottom { border-bottom: 2px solid var(--ring); }
+.sheet-range-right { border-right: 2px solid var(--ring); }
