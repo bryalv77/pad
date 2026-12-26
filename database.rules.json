@@ -41,7 +41,10 @@
           ".validate": "newData.isString() && newData.val().matches(/^(default|arial|verdana|tahoma|trebuchet|georgia|times|courier|comic|garamond)$/)"
         },
         "kind": {
-          ".validate": "newData.isString() && (newData.val() == 'pad' || newData.val() == 'sheet')"
+          ".validate": "newData.isString() && (newData.val() == 'pad' || newData.val() == 'sheet' || newData.val() == 'whiteboard')"
+        },
+        "board": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 1000000)"
         },
         "sheet": {
           ".validate": "!newData.exists() || newData.hasChildren(['rows', 'cols'])",

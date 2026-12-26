@@ -4,6 +4,8 @@ import { db, ensureUser, proveHuman } from '@/lib/firebase'
 import { DEFAULT_FONT, type FontId } from '@/lib/fonts'
 import type { PadKind } from '@/lib/pad-format'
 import type { SheetData } from '@/lib/sheet'
+import { emptyWhiteboard, serializeWhiteboard } from '@/lib/whiteboard/model'
+import type { WhiteboardData } from '@/lib/whiteboard/types'
 import { cooldownRemaining, type CreateResult } from '@/lib/cooldown'
 
 export type Duration = '1d' | '60d' | 'forever'
@@ -23,6 +25,8 @@ export interface Pad {
   kind: PadKind
   /** Present only when kind is 'sheet'. */
   sheet: SheetData | null
+  /** Present only when kind is 'whiteboard' (JSON string in RTDB). */
+  board?: string | WhiteboardData | null
   createdAt: number
   updatedAt: number
   /** Epoch ms, or 0 when the pad never expires. */
@@ -112,6 +116,7 @@ export async function createPad(id: string, duration: Duration, turnstileToken: 
         font: DEFAULT_FONT,
         kind,
         ...(kind === 'sheet' ? { sheet: { cells: {}, rows: 20, cols: 8 } } : {}),
+        ...(kind === 'whiteboard' ? { board: serializeWhiteboard(emptyWhiteboard()) } : {}),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
         expiresAt,
@@ -152,13 +157,21 @@ export interface PadSave {
   font: FontId
   kind: PadKind
   sheet: SheetData | null
+  board: WhiteboardData | null
 }
 
-export const savePad = (id: string, data: PadSave) =>
-  update(
-    padRef(id),
-    { ...data, sheet: data.sheet ?? null, updatedAt: serverTimestamp() },
-  )
+export const savePad = (id: string, data: PadSave) => {
+  const serializedBoard = data.board ? serializeWhiteboard(data.board) : null
+  if (serializedBoard && serializedBoard.length > MAX_CONTENT) {
+    return Promise.reject(new Error('Whiteboard exceeds the 1 MB storage limit.'))
+  }
+  return update(padRef(id), {
+    ...data,
+    sheet: data.sheet ?? null,
+    board: serializedBoard,
+    updatedAt: serverTimestamp(),
+  })
+}
 
 /** Deletes the caller's expired pads and re-syncs their quota counter (once per tab session). */
 async function purgeOwnExpired(uid: string) {

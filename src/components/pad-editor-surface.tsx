@@ -1,7 +1,7 @@
 import type { Editor } from '@tiptap/react'
 import { EditorContent } from '@tiptap/react'
-import { FileSpreadsheet, FileText } from 'lucide-react'
-import { useEffect, useState, type RefObject } from 'react'
+import { FileSpreadsheet, FileText, Loader2, PenTool } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState, type RefObject } from 'react'
 import { DocFindBar } from '@/components/doc-find-bar'
 import { FontPicker } from '@/components/font-picker'
 import { MarkdownEditor } from '@/components/markdown-editor'
@@ -9,8 +9,11 @@ import { Sheet } from '@/components/sheet'
 import { Toolbar } from '@/components/toolbar'
 import { fontStack, type FontId } from '@/lib/fonts'
 import { IMAGE_ACCEPT } from '@/lib/image'
-import type { PadDraft } from '@/lib/pad-format'
+import type { PadDraft, PadKind } from '@/lib/pad-format'
 import type { SheetData } from '@/lib/sheet'
+import type { WhiteboardData } from '@/lib/whiteboard/types'
+
+const Whiteboard = lazy(() => import('@/components/whiteboard/whiteboard'))
 
 interface Props {
   draft: PadDraft
@@ -20,8 +23,9 @@ interface Props {
   onFontChange: (font: FontId) => void
   onToggleMode: () => void
   onMarkdownChange: (markdown: string) => void
-  onToggleKind: () => void
+  onSwitchKind: (kind: PadKind) => void
   onSheetChange: (sheet: SheetData) => void
+  onBoardChange: (board: WhiteboardData) => void
   onPickImage: () => void
   onFiles: (files: FileList | null) => void
   onImportDocument?: (file: File) => void
@@ -36,14 +40,16 @@ export function PadEditorSurface({
   onFontChange,
   onToggleMode,
   onMarkdownChange,
-  onToggleKind,
+  onSwitchKind,
   onSheetChange,
+  onBoardChange,
   onPickImage,
   onFiles,
   onImportDocument,
 }: Props) {
   const [findState, setFindState] = useState<{ open: boolean; replace: boolean }>({ open: false, replace: false })
   const isRichDoc = draft.kind === 'pad' && !draft.markdownMode
+  const isFullWidth = draft.kind === 'sheet' || draft.kind === 'whiteboard'
 
   useEffect(() => {
     if (!isRichDoc) return
@@ -63,8 +69,8 @@ export function PadEditorSurface({
   }, [isRichDoc])
 
   return (
-    <div className={`mx-auto flex w-full flex-1 flex-col ${draft.kind === 'sheet' ? '' : 'max-w-4xl sm:p-4 print:max-w-none print:p-0'}`}>
-      <div className={`flex flex-1 flex-col overflow-hidden bg-card ${draft.kind === 'sheet' ? '' : 'border shadow-sm sm:rounded-xl print:border-none print:shadow-none'}`}>
+    <div className={`mx-auto flex w-full flex-1 flex-col ${isFullWidth ? '' : 'max-w-4xl sm:p-4 print:max-w-none print:p-0'}`}>
+      <div className={`flex flex-1 flex-col overflow-hidden bg-card ${isFullWidth ? '' : 'border shadow-sm sm:rounded-xl print:border-none print:shadow-none'}`}>
         <input
           ref={fileInput}
           type="file"
@@ -77,32 +83,71 @@ export function PadEditorSurface({
           }}
         />
         <div className="flex flex-wrap items-center gap-2 border-b bg-card px-2 py-1.5 print:hidden">
-          <FontPicker value={draft.font} onChange={onFontChange} />
-          <div className="mx-1 h-5 w-px bg-border" />
-          <button
-            type="button"
-            aria-label="Sheet mode"
-            aria-pressed={draft.kind === 'sheet'}
-            onClick={onToggleKind}
-            data-active={draft.kind === 'sheet'}
-            className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium data-[active=true]:bg-muted"
-          >
-            <FileSpreadsheet className="size-3.5" /> Sheet
-          </button>
-          {draft.kind === 'pad' && (
+          {draft.kind !== 'whiteboard' && (
+            <>
+              <FontPicker value={draft.font} onChange={onFontChange} />
+              <div className="mx-1 h-5 w-px bg-border" />
+            </>
+          )}
+          <div className="flex items-center gap-1" role="group" aria-label="Editor mode">
             <button
               type="button"
-              aria-label="Markdown mode"
-              aria-pressed={draft.markdownMode}
-              onClick={onToggleMode}
-              data-active={draft.markdownMode}
-              className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium data-[active=true]:bg-muted"
+              aria-label="Pad mode"
+              aria-pressed={draft.kind === 'pad'}
+              onClick={() => onSwitchKind('pad')}
+              data-active={draft.kind === 'pad'}
+              className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium hover:bg-muted/70 data-[active=true]:bg-muted"
             >
-              <FileText className="size-3.5" /> Markdown
+              <FileText className="size-3.5" /> Pad
             </button>
+            <button
+              type="button"
+              aria-label="Sheet mode"
+              aria-pressed={draft.kind === 'sheet'}
+              onClick={() => onSwitchKind('sheet')}
+              data-active={draft.kind === 'sheet'}
+              className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium hover:bg-muted/70 data-[active=true]:bg-muted"
+            >
+              <FileSpreadsheet className="size-3.5" /> Sheet
+            </button>
+            <button
+              type="button"
+              aria-label="Whiteboard mode"
+              aria-pressed={draft.kind === 'whiteboard'}
+              onClick={() => onSwitchKind('whiteboard')}
+              data-active={draft.kind === 'whiteboard'}
+              className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium hover:bg-muted/70 data-[active=true]:bg-muted"
+            >
+              <PenTool className="size-3.5" /> Whiteboard
+            </button>
+          </div>
+          {draft.kind === 'pad' && (
+            <>
+              <div className="mx-1 h-5 w-px bg-border" />
+              <button
+                type="button"
+                aria-label="Markdown mode"
+                aria-pressed={draft.markdownMode}
+                onClick={onToggleMode}
+                data-active={draft.markdownMode}
+                className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium hover:bg-muted/70 data-[active=true]:bg-muted"
+              >
+                <FileText className="size-3.5" /> Markdown
+              </button>
+            </>
           )}
         </div>
-        {draft.kind === 'sheet' && draft.sheet ? (
+        {draft.kind === 'whiteboard' && draft.board ? (
+          <Suspense
+            fallback={
+              <div className="flex flex-1 items-center justify-center p-8 text-muted-foreground">
+                <Loader2 className="size-5 animate-spin" />
+              </div>
+            }
+          >
+            <Whiteboard board={draft.board} boardName={padName} onChange={onBoardChange} />
+          </Suspense>
+        ) : draft.kind === 'sheet' && draft.sheet ? (
           <div style={{ fontFamily: fontStack(draft.font) }} className="flex flex-1 flex-col">
             <Sheet sheet={draft.sheet} sheetName={padName} onChange={onSheetChange} />
           </div>

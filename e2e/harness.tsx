@@ -6,7 +6,16 @@ import { importDocumentFile } from '@/lib/doc-io'
 import { padExtensions } from '@/lib/editor-extensions'
 import type { FontId } from '@/lib/fonts'
 import { markdownToHtml } from '@/lib/markdown'
-import { draftFromPad, toMarkdownMode, toPadMode, toRichMode, toSheetMode, type PadDraft } from '@/lib/pad-format'
+import {
+  draftFromPad,
+  toMarkdownMode,
+  toPadMode,
+  toRichMode,
+  toSheetMode,
+  toWhiteboardMode,
+  type PadDraft,
+  type PadKind,
+} from '@/lib/pad-format'
 import '@/index.css'
 
 /** Same editor UI as production, with in-memory persistence so e2e needs no Firebase. */
@@ -37,8 +46,14 @@ function Harness() {
     else editor.commands.setContent('', { emitUpdate: false })
   }
 
-  const toggleKind = () => {
-    const next = draft.kind === 'sheet' ? toPadMode(draft) : toSheetMode(draft)
+  const switchKind = (target: PadKind) => {
+    const resolved: PadKind = target === draft.kind && target !== 'pad' ? 'pad' : target
+    const next =
+      resolved === 'sheet'
+        ? toSheetMode(draft)
+        : resolved === 'whiteboard'
+          ? toWhiteboardMode(draft)
+          : toPadMode(draft)
     commit(next)
     if (next.kind === 'pad') editor.commands.setContent(next.content, { emitUpdate: false })
   }
@@ -50,7 +65,12 @@ function Harness() {
   }
 
   return (
-    <div data-font={draft.font} data-mode={draft.markdownMode ? 'markdown' : 'rich'} data-kind={draft.kind}>
+    <div
+      className="flex min-h-svh flex-col"
+      data-font={draft.font}
+      data-mode={draft.markdownMode ? 'markdown' : 'rich'}
+      data-kind={draft.kind}
+    >
       <PadEditorSurface
         draft={draft}
         editor={editor}
@@ -58,8 +78,9 @@ function Harness() {
         onFontChange={(font: FontId) => commit({ font })}
         onToggleMode={toggleMode}
         onMarkdownChange={(markdown) => commit({ markdown, content: markdownToHtml(markdown), markdownMode: true })}
-        onToggleKind={toggleKind}
+        onSwitchKind={switchKind}
         onSheetChange={(sheet) => commit({ sheet, kind: 'sheet' })}
+        onBoardChange={(board) => commit({ board, kind: 'whiteboard' })}
         onPickImage={() => fileInput.current?.click()}
         onFiles={() => {}}
         onImportDocument={(file) => void importDoc(file)}

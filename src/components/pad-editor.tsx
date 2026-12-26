@@ -9,9 +9,19 @@ import { padExtensions } from '@/lib/editor-extensions'
 import type { FontId } from '@/lib/fonts'
 import { ImageError, imageToDataUrl } from '@/lib/image'
 import { markdownToHtml } from '@/lib/markdown'
-import { draftFromPad, toMarkdownMode, toPadMode, toRichMode, toSheetMode, type PadDraft, type PadKind } from '@/lib/pad-format'
+import {
+  draftFromPad,
+  toMarkdownMode,
+  toPadMode,
+  toRichMode,
+  toSheetMode,
+  toWhiteboardMode,
+  type PadDraft,
+  type PadKind,
+} from '@/lib/pad-format'
 import { isExpired, MAX_CONTENT, padRef, savePad, type Pad } from '@/lib/pads'
 import type { SheetData } from '@/lib/sheet'
+import type { WhiteboardData } from '@/lib/whiteboard/types'
 
 export type SaveStatus = 'saved' | 'saving' | 'error'
 
@@ -23,6 +33,7 @@ interface Props {
   initialMarkdownMode?: boolean
   initialKind?: PadKind
   initialSheet?: SheetData | null
+  initialBoard?: WhiteboardData | string | null
   onStatus: (status: SaveStatus) => void
   onGone: () => void
 }
@@ -63,6 +74,7 @@ export function PadEditor({
   initialMarkdownMode,
   initialKind,
   initialSheet,
+  initialBoard,
   onStatus,
   onGone,
 }: Props) {
@@ -74,6 +86,7 @@ export function PadEditor({
       markdownMode: initialMarkdownMode,
       kind: initialKind,
       sheet: initialSheet,
+      board: initialBoard,
     }),
   )
   const draftRef = useRef(draft)
@@ -150,15 +163,25 @@ export function PadEditor({
     commit({ markdown, content: markdownToHtml(markdown), markdownMode: true })
   }
 
-  function toggleKind() {
+  function switchKind(target: PadKind) {
     const current = draftRef.current
-    const next = current.kind === 'sheet' ? toPadMode(current) : toSheetMode(current)
+    const resolved: PadKind = target === current.kind && target !== 'pad' ? 'pad' : target
+    const next =
+      resolved === 'sheet'
+        ? toSheetMode(current)
+        : resolved === 'whiteboard'
+          ? toWhiteboardMode(current)
+          : toPadMode(current)
     commit(next)
     if (next.kind === 'pad') editor?.commands.setContent(next.content, { emitUpdate: false })
   }
 
   function changeSheet(sheet: SheetData) {
     commit({ sheet, kind: 'sheet' })
+  }
+
+  function changeBoard(board: WhiteboardData) {
+    commit({ board, kind: 'whiteboard' })
   }
 
   async function importDoc(file: File) {
@@ -207,8 +230,9 @@ export function PadEditor({
       onFontChange={changeFont}
       onToggleMode={toggleMode}
       onMarkdownChange={changeMarkdown}
-      onToggleKind={toggleKind}
+      onSwitchKind={switchKind}
       onSheetChange={changeSheet}
+      onBoardChange={changeBoard}
       onPickImage={() => fileInput.current?.click()}
       onFiles={(files) => void insertImages(editor, imageFiles(files))}
       onImportDocument={(file) => void importDoc(file)}
