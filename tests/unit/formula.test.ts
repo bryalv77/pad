@@ -112,3 +112,43 @@ describe('formula point-mode helpers', () => {
     expect(extractFormulaRefs('plain text')).toEqual([])
   })
 })
+
+describe('extended formula engine', () => {
+  it('supports comparisons, logic, IF/IFS/IFERROR and string concat', () => {
+    expect(evalWith('=IF(5>3, "yes", "no")')).toBe('yes')
+    expect(evalWith('=IFERROR(1/0, 42)')).toBe(42)
+    expect(evalWith('=AND(1<2, 3>=3)')).toBe(true)
+    expect(evalWith('=OR(FALSE, 2<>3)')).toBe(true)
+    expect(evalWith('=NOT(TRUE)')).toBe(false)
+    expect(evalWith('="Hello" & " " & "World"')).toBe('Hello World')
+    expect(evalWith('=2^3 + 50%')).toBe(8.5)
+  })
+
+  it('supports conditional aggregates and lookups', () => {
+    const cells = {
+      A1: 'Apple', B1: '10',
+      A2: 'Banana', B2: '25',
+      A3: 'Apple', B3: '15',
+      C1: '=SUMIF(A1:A3, "Apple", B1:B3)',
+      C2: '=COUNTIF(B1:B3, ">12")',
+      C3: '=AVERAGEIF(A1:A3, "Apple", B1:B3)',
+      C4: '=VLOOKUP("Banana", A1:B3, 2, FALSE)',
+      C5: '=INDEX(B1:B3, MATCH("Banana", A1:A3, 0))',
+    }
+    expect(evaluateCell('C1', cells)).toBe(25)
+    expect(evaluateCell('C2', cells)).toBe(2)
+    expect(evaluateCell('C3', cells)).toBe(12.5)
+    expect(evaluateCell('C4', cells)).toBe(25)
+    expect(evaluateCell('C5', cells)).toBe(25)
+  })
+
+  it('supports text, math/stats, date, and cross-sheet references', () => {
+    expect(evalWith('=UPPER(LEFT("hello world", 5))')).toBe('HELLO')
+    expect(evalWith('=TEXTJOIN("-", TRUE, "a", "", "b")')).toBe('a-b')
+    expect(evalWith('=ROUND(3.14159, 2)')).toBe(3.14)
+    expect(evalWith('=MEDIAN(1, 10, 2)')).toBe(2)
+    expect(evalWith('=DATE(2026, 3, 15)')).toBe('2026-03-15')
+    expect(evalWith('=DATEDIF("2026-01-01", "2026-01-11", "D")')).toBe(10)
+    expect(evaluateCell('A1', { A1: '=$B$1+Sheet2!A1', B1: '5' }, new Set(), { Sheet2: { A1: '7' } })).toBe(12)
+  })
+})

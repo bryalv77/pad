@@ -45,4 +45,36 @@ describe('sheet model', () => {
     expect(normalizeSheet({ sizes: { A: 5000, r2: 40, B: 'wide', junk: 50 } }).sizes).toEqual({ A: 800, r2: 40 })
     expect(normalizeSheet({})).not.toHaveProperty('sizes')
   })
+
+  it('formats numbers, sorts ranges, manages styles, freeze, charts and tabs', async () => {
+    const mod = await import('@/lib/sheet')
+    let s = mod.emptySheet()
+    s = mod.setCell(mod.setCell(mod.setCell(s, 'A1', '30'), 'A2', '10'), 'A3', '20')
+    s = mod.setRangeStyle(s, { top: 0, left: 0, bottom: 2, right: 0 }, { b: true, fmt: 'currency', dec: 2 })
+    expect(mod.formatCellValue(1234.5, s.styles?.A1)).toBe('$1,234.50')
+    expect(mod.formatCellValue(0.256, { fmt: 'percent', dec: 1 })).toBe('25.6%')
+
+    s = mod.sortRange(s, { top: 0, left: 0, bottom: 2, right: 0 }, 0, 'asc')
+    expect([s.cells.A1, s.cells.A2, s.cells.A3]).toEqual(['10', '20', '30'])
+
+    s = mod.setFreeze(s, 1, 1)
+    expect(s.freezeRows).toBe(1)
+    expect(s.freezeCols).toBe(1)
+
+    s = mod.addChart(s, { id: 'c1', type: 'bar', range: 'A1:A3', title: 'Numbers' })
+    expect(s.charts?.length).toBe(1)
+
+    s = mod.addTab(s)
+    expect(s.tabs?.length).toBe(2)
+    s = mod.renameTab(s, 1, 'Totals')
+    expect(s.tabs?.[1].name).toBe('Totals')
+    s = mod.duplicateTab(s, 1)
+    expect(s.tabs?.length).toBe(3)
+    s = mod.deleteTab(s, 2)
+    expect(s.tabs?.length).toBe(2)
+
+    const roundtripped = mod.normalizeSheet(s)
+    expect(roundtripped.tabs?.length).toBe(2)
+    expect(roundtripped.tabs?.[0].charts?.[0].id).toBe('c1')
+  })
 })

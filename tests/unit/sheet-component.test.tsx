@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Sheet } from '@/components/sheet'
 import { emptySheet, setCell } from '@/lib/sheet'
 
@@ -283,5 +283,208 @@ describe('Sheet', () => {
     fireEvent.keyDown(screen.getByRole('separator', { name: 'Resize row 2' }), { key: 'ArrowDown' })
 
     expect(onChange.mock.calls.at(-1)?.[0].sizes).toMatchObject({ A: 106, B: 96, r2: 42 })
+  })
+})
+
+describe('Sheet selection', () => {
+  const input = (a: string) => screen.getByRole('textbox', { name: `Cell ${a}` })
+  const td = (a: string) => screen.getByTestId(`cell-${a}`)
+  const nameBox = () => screen.getByLabelText('Name box')
+  const originalElementFromPoint = document.elementFromPoint
+
+  afterEach(() => {
+    document.elementFromPoint = originalElementFromPoint
+  })
+
+  /** jsdom has no layout, so a drag is told which cell sits under the pointer. */
+  function pointAt(a: string, x = 60, y = 60) {
+    document.elementFromPoint = () => td(a) as unknown as HTMLElement
+    return { pointerId: 1, buttons: 1, clientX: x, clientY: y }
+  }
+
+  it('selects a range when dragging across cells', () => {
+    render(<StatefulSheet />)
+    fireEvent.pointerDown(input('A1'), pointAt('A1', 10, 10))
+    fireEvent.pointerMove(input('A1'), pointAt('C3'))
+    fireEvent.pointerUp(input('A1'), { pointerId: 1 })
+
+    expect(nameBox()).toHaveTextContent('A1:C3')
+    expect(td('A1')).toHaveAttribute('data-in-range', 'true')
+    expect(td('B2')).toHaveAttribute('data-in-range', 'true')
+    expect(td('C3')).toHaveAttribute('data-in-range', 'true')
+    expect(td('D4')).not.toHaveAttribute('data-in-range')
+    // The cell where the drag started stays active and keeps focus.
+    expect(td('A1')).toHaveAttribute('data-active', 'true')
+    expect(td('B2')).not.toHaveAttribute('data-active')
+    expect(document.activeElement).toBe(input('A1'))
+    // The range is outlined on its outer edges only.
+    expect(td('A1')).toHaveAttribute('data-range-edges', 'top left')
+    expect(td('C3')).toHaveAttribute('data-range-edges', 'bottom right')
+    expect(td('B3')).toHaveAttribute('data-range-edges', 'bottom')
+    expect(td('B2')).not.toHaveAttribute('data-range-edges')
+  })
+
+  it('keeps a single selection when a press does not turn into a drag', async () => {
+    const user = userEvent.setup()
+    render(<StatefulSheet />)
+
+    await user.click(input('B2'))
+    expect(nameBox()).toHaveTextContent('B2')
+    expect(td('B2')).toHaveAttribute('data-active', 'true')
+    expect(td('B2')).not.toHaveAttribute('data-in-range')
+  })
+
+  it('extends the selection with Shift+click without moving the active cell', () => {
+    render(<StatefulSheet />)
+
+    fireEvent.mouseDown(input('C3'), { button: 0 })
+    fireEvent.mouseDown(input('A1'), { button: 0, shiftKey: true })
+
+    expect(nameBox()).toHaveTextContent('A1:C3')
+    expect(document.activeElement).toBe(input('C3'))
+    expect(td('C3')).toHaveAttribute('data-active', 'true')
+    expect(td('A1')).toHaveAttribute('data-in-range', 'true')
+    expect(td('B2')).toHaveAttribute('data-in-range', 'true')
+    expect(td('A1')).toHaveAttribute('data-range-edges', 'top left')
+  })
+
+  it('extends and shrinks the selection with Shift+Arrow while the active cell keeps focus', async () => {
+    const user = userEvent.setup()
+    render(<StatefulSheet />)
+
+    await user.click(input('B2'))
+    await user.keyboard('{Shift>}{ArrowDown}{ArrowRight}{/Shift}')
+    expect(nameBox()).toHaveTextContent('B2:C3')
+    expect(document.activeElement).toBe(input('B2'))
+    expect(td('C3')).toHaveAttribute('data-in-range', 'true')
+
+    await user.keyboard('{Shift>}{ArrowUp}{ArrowLeft}{/Shift}')
+    expect(nameBox()).toHaveTextContent('B2')
+    expect(td('C3')).not.toHaveAttribute('data-in-range')
+  })
+
+  it('moves and collapses with the arrow keys, staying inside the grid', async () => {
+    const user = userEvent.setup()
+    render(<StatefulSheet />)
+
+    await user.click(input('A1'))
+    await user.keyboard('{Shift>}{ArrowDown}{/Shift}')
+    expect(nameBox()).toHaveTextContent('A1:A2')
+
+    await user.keyboard('{ArrowRight}')
+    expect(nameBox()).toHaveTextContent('B1')
+    expect(td('A1')).not.toHaveAttribute('data-in-range')
+    expect(td('A2')).not.toHaveAttribute('data-in-range')
+    expect(td('B1')).toHaveAttribute('data-active', 'true')
+
+    await user.keyboard('{ArrowUp}')
+    expect(nameBox()).toHaveTextContent('B1')
+  })
+
+  it('types into the active cell of a range', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<StatefulSheet onChange={onChange} />)
+
+    await user.click(input('B2'))
+    await user.keyboard('{Shift>}{ArrowDown}{ArrowRight}{/Shift}')
+    await user.keyboard('7')
+
+    expect(onChange.mock.calls.at(-1)?.[0].cells.B2).toBe('7')
+    expect(nameBox()).toHaveTextContent('B2:C3')
+  })
+
+  it('selects a row or a column from its header', () => {
+    render(<StatefulSheet />)
+
+    fireEvent.mouseDown(screen.getByRole('rowheader', { name: 'Row 2' }), { button: 0 })
+    expect(nameBox()).toHaveTextContent('A2:H2')
+    expect(document.activeElement).toBe(input('A2'))
+    expect(td('H2')).toHaveAttribute('data-in-range', 'true')
+    expect(td('H3')).not.toHaveAttribute('data-in-range')
+
+    fireEvent.mouseDown(screen.getByRole('columnheader', { name: 'Column B' }), { button: 0 })
+    expect(nameBox()).toHaveTextContent('B1:B20')
+    expect(document.activeElement).toBe(input('B1'))
+    expect(td('B20')).toHaveAttribute('data-in-range', 'true')
+  })
+
+  it('extends across whole rows with Shift+click on a row header', () => {
+    render(<StatefulSheet />)
+
+    fireEvent.mouseDown(input('C3'), { button: 0 })
+    fireEvent.mouseDown(screen.getByRole('rowheader', { name: 'Row 5' }), { button: 0, shiftKey: true })
+
+    expect(nameBox()).toHaveTextContent('A3:H5')
+    expect(document.activeElement).toBe(input('C3'))
+  })
+
+  it('selects everything from the corner and with Ctrl+A', async () => {
+    const user = userEvent.setup()
+    render(<StatefulSheet />)
+
+    fireEvent.mouseDown(screen.getByRole('columnheader', { name: 'Select all' }), { button: 0 })
+    expect(nameBox()).toHaveTextContent('A1:H20')
+    expect(td('H20')).toHaveAttribute('data-in-range', 'true')
+    expect(td('A1')).toHaveAttribute('data-active', 'true')
+
+    await user.click(input('C3'))
+    expect(nameBox()).toHaveTextContent('C3')
+    await user.keyboard('{Control>}a{/Control}')
+    expect(nameBox()).toHaveTextContent('A1:H20')
+    expect(td('H20')).toHaveAttribute('data-in-range', 'true')
+    // The active cell does not move.
+    expect(td('C3')).toHaveAttribute('data-active', 'true')
+
+    await user.click(input('C3'))
+    await user.keyboard('{Meta>}a{/Meta}')
+    expect(nameBox()).toHaveTextContent('A1:H20')
+  })
+
+  it('selects the row of the active cell with Shift+Space', async () => {
+    const user = userEvent.setup()
+    render(<StatefulSheet />)
+
+    await user.click(input('C3'))
+    await user.keyboard('{Shift>} {/Shift}')
+
+    expect(nameBox()).toHaveTextContent('A3:H3')
+    expect(td('C3')).toHaveAttribute('data-active', 'true')
+  })
+
+  it('does not select a column when resizing it from its handle', () => {
+    render(<StatefulSheet />)
+
+    const handle = screen.getByRole('separator', { name: 'Resize column A' })
+    fireEvent.pointerDown(handle, { button: 0, pointerId: 1 })
+    fireEvent.mouseDown(handle, { button: 0 })
+    fireEvent.pointerUp(handle, { pointerId: 1 })
+
+    expect(nameBox()).toHaveTextContent('A1')
+  })
+
+  it('supports undo/redo, bold formatting, formula autocomplete, and adding tabs', async () => {
+    const user = userEvent.setup()
+    render(<StatefulSheet />)
+
+    await user.click(input('A1'))
+    await user.keyboard('100{Enter}')
+    expect(input('A1')).toHaveValue('100')
+
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(input('A1')).toHaveValue('')
+    await user.click(screen.getByRole('button', { name: 'Redo' }))
+    expect(input('A1')).toHaveValue('100')
+
+    await user.click(input('A1'))
+    await user.click(screen.getByRole('button', { name: 'Bold' }))
+    expect(input('A1').style.fontWeight).toBe('700')
+
+    await user.click(input('B1'))
+    await user.keyboard('=SU')
+    expect(screen.getByRole('listbox', { name: 'Formula suggestions' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Add sheet tab' }))
+    expect(screen.getByRole('tab', { name: 'Sheet 2' })).toHaveAttribute('aria-selected', 'true')
   })
 })

@@ -1,17 +1,13 @@
 import * as Sentry from '@sentry/react'
 import { useEditor, type Editor } from '@tiptap/react'
-import Image from '@tiptap/extension-image'
-import Placeholder from '@tiptap/extension-placeholder'
-import TaskItem from '@tiptap/extension-task-item'
-import TaskList from '@tiptap/extension-task-list'
-import TextAlign from '@tiptap/extension-text-align'
-import StarterKit from '@tiptap/starter-kit'
 import { onValue } from 'firebase/database'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { PadEditorSurface } from '@/components/pad-editor-surface'
-import { ImageError, imageToDataUrl } from '@/lib/image'
+import { importDocumentFile } from '@/lib/doc-io'
+import { padExtensions } from '@/lib/editor-extensions'
 import type { FontId } from '@/lib/fonts'
+import { ImageError, imageToDataUrl } from '@/lib/image'
 import { markdownToHtml } from '@/lib/markdown'
 import { draftFromPad, toMarkdownMode, toPadMode, toRichMode, toSheetMode, type PadDraft, type PadKind } from '@/lib/pad-format'
 import { isExpired, MAX_CONTENT, padRef, savePad, type Pad } from '@/lib/pads'
@@ -120,14 +116,7 @@ export function PadEditor({
   }, [commit])
 
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      Image.configure({ allowBase64: true }),
-      Placeholder.configure({ placeholder: 'Start typing…' }),
-    ],
+    extensions: padExtensions(),
     content: initialContent,
     editorProps: {
       attributes: { class: 'pad-prose', spellcheck: 'true' },
@@ -172,6 +161,22 @@ export function PadEditor({
     commit({ sheet, kind: 'sheet' })
   }
 
+  async function importDoc(file: File) {
+    if (!editor) return
+    try {
+      const html = await importDocumentFile(file)
+      if (html.length > MAX_CONTENT) {
+        toast.error('Imported file exceeds the 1 MB pad limit.')
+        return
+      }
+      editor.commands.setContent(html, { emitUpdate: false })
+      commit({ content: editor.getHTML(), markdown: '', markdownMode: false })
+      toast.success(`Imported ${file.name}`)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Could not import that file.')
+    }
+  }
+
   // Live updates from other people editing the same pad.
   useEffect(() => {
     if (!editor) return
@@ -198,6 +203,7 @@ export function PadEditor({
       draft={draft}
       editor={editor}
       fileInput={fileInput}
+      padName={id}
       onFontChange={changeFont}
       onToggleMode={toggleMode}
       onMarkdownChange={changeMarkdown}
@@ -205,6 +211,7 @@ export function PadEditor({
       onSheetChange={changeSheet}
       onPickImage={() => fileInput.current?.click()}
       onFiles={(files) => void insertImages(editor, imageFiles(files))}
+      onImportDocument={(file) => void importDoc(file)}
     />
   )
 }

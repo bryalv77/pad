@@ -4,7 +4,7 @@ import { ThemeToggle } from '@/components/theme-toggle'
 
 export function Header({ children }: { children?: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur print:hidden">
       <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
         <NotebookPen className="size-5" />
         Pad
