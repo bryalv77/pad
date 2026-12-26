@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_FONT } from '@/lib/fonts'
 import { setCell } from '@/lib/sheet'
-import { draftFromPad, toMarkdownMode, toPadMode, toRichMode, toSheetMode } from '@/lib/pad-format'
+import { draftFromPad, toMarkdownMode, toPadMode, toRichMode, toSheetMode, toWhiteboardMode } from '@/lib/pad-format'
 
 describe('pad format', () => {
   it('fills in defaults for pads saved before fonts and markdown existed', () => {
@@ -13,6 +13,7 @@ describe('pad format', () => {
       markdownMode: false,
       kind: 'pad',
       sheet: null,
+      board: null,
     })
   })
 
@@ -73,5 +74,34 @@ describe('pad format', () => {
     expect(pad.content).not.toContain('A1:')
     expect(pad.markdownMode).toBe(false)
     expect(pad.markdown).toBe('')
+  })
+
+  it('converts a pad into a whiteboard and flattens board text back into a pad', () => {
+    const draft = draftFromPad({ content: '<p>Idea one</p><p>Idea two</p>' })
+    const wb = toWhiteboardMode(draft)
+    expect(wb.kind).toBe('whiteboard')
+    expect(wb.sheet).toBeNull()
+    expect(wb.board?.items).toHaveLength(2)
+    expect(wb.board?.items[0].text).toBe('Idea one')
+    expect(wb.board?.items[1].text).toBe('Idea two')
+
+    const back = toPadMode(wb)
+    expect(back.kind).toBe('pad')
+    expect(back.board).toBeNull()
+    expect(back.content).toContain('Idea one')
+    expect(back.content).toContain('Idea two')
+  })
+
+  it('hydrates whiteboard drafts from serialized JSON strings', () => {
+    const draft = draftFromPad({
+      kind: 'whiteboard',
+      board: JSON.stringify({
+        version: 1,
+        items: [{ id: 'n1', type: 'note', x: 10, y: 20, w: 180, h: 160, color: '#f6e7a4', text: 'Saved note' }],
+      }),
+    })
+    expect(draft.kind).toBe('whiteboard')
+    expect(draft.board?.items).toHaveLength(1)
+    expect(draft.board?.items[0].text).toBe('Saved note')
   })
 })
