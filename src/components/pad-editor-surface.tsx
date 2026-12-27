@@ -1,21 +1,24 @@
 import type { Editor } from '@tiptap/react'
 import { EditorContent } from '@tiptap/react'
-import { FileSpreadsheet, FileText, Loader2, PenTool, Presentation } from 'lucide-react'
+import { FileSpreadsheet, FileText, FileType, Loader2, PenTool, Presentation } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState, type RefObject } from 'react'
 import { DocFindBar } from '@/components/doc-find-bar'
 import { FontPicker } from '@/components/font-picker'
 import { MarkdownEditor } from '@/components/markdown-editor'
+import type { SaveStatus } from '@/components/pad-editor'
 import { Sheet } from '@/components/sheet'
 import { Toolbar } from '@/components/toolbar'
 import { fontStack, type FontId } from '@/lib/fonts'
 import { IMAGE_ACCEPT } from '@/lib/image'
 import type { PadDraft, PadKind } from '@/lib/pad-format'
+import type { PdfPadData } from '@/lib/pdf-pad'
 import type { SheetData } from '@/lib/sheet'
 import type { SlidesData } from '@/lib/slides/types'
 import type { WhiteboardData } from '@/lib/whiteboard/types'
 
 const Whiteboard = lazy(() => import('@/components/whiteboard/whiteboard'))
 const Slides = lazy(() => import('@/components/slides/slides'))
+const PdfWorkspace = lazy(() => import('@/components/pdf/pdf-workspace'))
 
 interface Props {
   draft: PadDraft
@@ -29,6 +32,9 @@ interface Props {
   onSheetChange: (sheet: SheetData) => void
   onBoardChange: (board: WhiteboardData) => void
   onSlidesChange: (slides: SlidesData) => void
+  onPdfChange?: (pdf: PdfPadData) => void
+  onPdfStatus?: (status: SaveStatus) => void
+  getPdfAuthToken?: () => Promise<string | null>
   onPickImage: () => void
   onFiles: (files: FileList | null) => void
   onImportDocument?: (file: File) => void
@@ -47,13 +53,17 @@ export function PadEditorSurface({
   onSheetChange,
   onBoardChange,
   onSlidesChange,
+  onPdfChange,
+  onPdfStatus,
+  getPdfAuthToken,
   onPickImage,
   onFiles,
   onImportDocument,
 }: Props) {
   const [findState, setFindState] = useState<{ open: boolean; replace: boolean }>({ open: false, replace: false })
   const isRichDoc = draft.kind === 'pad' && !draft.markdownMode
-  const isFullWidth = draft.kind === 'sheet' || draft.kind === 'whiteboard' || draft.kind === 'slides'
+  const isFullWidth =
+    draft.kind === 'sheet' || draft.kind === 'whiteboard' || draft.kind === 'slides' || draft.kind === 'pdf'
 
   useEffect(() => {
     if (!isRichDoc) return
@@ -87,7 +97,7 @@ export function PadEditorSurface({
           }}
         />
         <div className="flex flex-wrap items-center gap-2 border-b bg-card px-2 py-1.5 print:hidden">
-          {draft.kind !== 'whiteboard' && draft.kind !== 'slides' && (
+          {draft.kind !== 'whiteboard' && draft.kind !== 'slides' && draft.kind !== 'pdf' && (
             <>
               <FontPicker value={draft.font} onChange={onFontChange} />
               <div className="mx-1 h-5 w-px bg-border" />
@@ -134,6 +144,16 @@ export function PadEditorSurface({
             >
               <Presentation className="size-3.5" /> Slides
             </button>
+            <button
+              type="button"
+              aria-label="PDF mode"
+              aria-pressed={draft.kind === 'pdf'}
+              onClick={() => onSwitchKind('pdf')}
+              data-active={draft.kind === 'pdf'}
+              className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium hover:bg-muted/70 data-[active=true]:bg-muted"
+            >
+              <FileType className="size-3.5" /> PDF
+            </button>
           </div>
           {draft.kind === 'pad' && (
             <>
@@ -151,7 +171,23 @@ export function PadEditorSurface({
             </>
           )}
         </div>
-        {draft.kind === 'slides' && draft.slides ? (
+        {draft.kind === 'pdf' && draft.pdf ? (
+          <Suspense
+            fallback={
+              <div className="flex flex-1 items-center justify-center p-8 text-muted-foreground">
+                <Loader2 className="size-5 animate-spin" />
+              </div>
+            }
+          >
+            <PdfWorkspace
+              padId={padName}
+              pdf={draft.pdf}
+              onChange={(pdf) => onPdfChange?.(pdf)}
+              onStatus={onPdfStatus}
+              getAuthToken={getPdfAuthToken}
+            />
+          </Suspense>
+        ) : draft.kind === 'slides' && draft.slides ? (
           <Suspense
             fallback={
               <div className="flex flex-1 items-center justify-center p-8 text-muted-foreground">

@@ -10,6 +10,7 @@ import {
   draftFromPad,
   toMarkdownMode,
   toPadMode,
+  toPdfMode,
   toRichMode,
   toSheetMode,
   toSlidesMode,
@@ -56,7 +57,9 @@ function Harness() {
           ? toWhiteboardMode(draft)
           : resolved === 'slides'
             ? toSlidesMode(draft)
-            : toPadMode(draft)
+            : resolved === 'pdf'
+              ? toPdfMode(draft)
+              : toPadMode(draft)
     commit(next)
     if (next.kind === 'pad') editor.commands.setContent(next.content, { emitUpdate: false })
   }
@@ -85,6 +88,7 @@ function Harness() {
         onSheetChange={(sheet) => commit({ sheet, kind: 'sheet' })}
         onBoardChange={(board) => commit({ board, kind: 'whiteboard' })}
         onSlidesChange={(slides) => commit({ slides, kind: 'slides' })}
+        onPdfChange={(pdf) => commit({ pdf, kind: 'pdf' })}
         onPickImage={() => fileInput.current?.click()}
         onFiles={() => {}}
         onImportDocument={(file) => void importDoc(file)}

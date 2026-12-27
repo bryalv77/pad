@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { PadEditorSurface } from '@/components/pad-editor-surface'
 import { importDocumentFile } from '@/lib/doc-io'
 import { padExtensions } from '@/lib/editor-extensions'
+import { auth } from '@/lib/firebase'
 import type { FontId } from '@/lib/fonts'
 import { ImageError, imageToDataUrl } from '@/lib/image'
 import { markdownToHtml } from '@/lib/markdown'
@@ -13,6 +14,7 @@ import {
   draftFromPad,
   toMarkdownMode,
   toPadMode,
+  toPdfMode,
   toRichMode,
   toSheetMode,
   toSlidesMode,
@@ -21,6 +23,7 @@ import {
   type PadKind,
 } from '@/lib/pad-format'
 import { isExpired, MAX_CONTENT, padRef, savePad, type Pad } from '@/lib/pads'
+import type { PdfPadData } from '@/lib/pdf-pad'
 import type { SheetData } from '@/lib/sheet'
 import type { SlidesData } from '@/lib/slides/types'
 import type { WhiteboardData } from '@/lib/whiteboard/types'
@@ -37,6 +40,7 @@ interface Props {
   initialSheet?: SheetData | null
   initialBoard?: WhiteboardData | string | null
   initialSlides?: SlidesData | string | null
+  initialPdf?: PdfPadData | string | null
   onStatus: (status: SaveStatus) => void
   onGone: () => void
 }
@@ -79,6 +83,7 @@ export function PadEditor({
   initialSheet,
   initialBoard,
   initialSlides,
+  initialPdf,
   onStatus,
   onGone,
 }: Props) {
@@ -92,6 +97,7 @@ export function PadEditor({
       sheet: initialSheet,
       board: initialBoard,
       slides: initialSlides,
+      pdf: initialPdf,
     }),
   )
   const draftRef = useRef(draft)
@@ -178,7 +184,9 @@ export function PadEditor({
           ? toWhiteboardMode(current)
           : resolved === 'slides'
             ? toSlidesMode(current)
-            : toPadMode(current)
+            : resolved === 'pdf'
+              ? toPdfMode(current)
+              : toPadMode(current)
     commit(next)
     if (next.kind === 'pad') editor?.commands.setContent(next.content, { emitUpdate: false })
   }
@@ -194,6 +202,18 @@ export function PadEditor({
   function changeSlides(slides: SlidesData) {
     commit({ slides, kind: 'slides' })
   }
+
+  function changePdf(pdf: PdfPadData) {
+    commit({ pdf, kind: 'pdf' })
+  }
+
+  const getAuthToken = useCallback(async () => {
+    try {
+      return (await auth.currentUser?.getIdToken()) ?? null
+    } catch {
+      return null
+    }
+  }, [])
 
   async function importDoc(file: File) {
     if (!editor) return
@@ -245,6 +265,9 @@ export function PadEditor({
       onSheetChange={changeSheet}
       onBoardChange={changeBoard}
       onSlidesChange={changeSlides}
+      onPdfChange={changePdf}
+      onPdfStatus={onStatus}
+      getPdfAuthToken={getAuthToken}
       onPickImage={() => fileInput.current?.click()}
       onFiles={(files) => void insertImages(editor, imageFiles(files))}
       onImportDocument={(file) => void importDoc(file)}

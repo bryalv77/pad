@@ -1,0 +1,18 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "pad-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "BETTER_AUTH_URL": "https://pad.bryanalvarado.com",
+    "TRUSTED_ORIGINS": "https://pad.bryanalvarado.com,https://pad-anl.pages.dev,http://localhost:5173,http://127.0.0.1:5173"
+  },
+  "r2_buckets": [
+    {
+      "binding": "STORAGE_BUCKET",
+      "bucket_name": "pad-files",
+      "preview_bucket_name": "pad-files"
+    }
+  ]
+}

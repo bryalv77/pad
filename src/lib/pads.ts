@@ -3,6 +3,7 @@ import { get, onValue, ref, serverTimestamp, update } from 'firebase/database'
 import { db, ensureUser, proveHuman } from '@/lib/firebase'
 import { DEFAULT_FONT, type FontId } from '@/lib/fonts'
 import type { PadKind } from '@/lib/pad-format'
+import { emptyPdfPad, serializePdfPad, type PdfPadData } from '@/lib/pdf-pad'
 import type { SheetData } from '@/lib/sheet'
 import { emptySlidesDeck, serializeSlides } from '@/lib/slides/model'
 import type { SlidesData } from '@/lib/slides/types'
@@ -31,6 +32,8 @@ export interface Pad {
   board?: string | WhiteboardData | null
   /** Present only when kind is 'slides' (JSON string in RTDB). */
   slides?: string | SlidesData | null
+  /** Present only when kind is 'pdf' (JSON string in RTDB pointing to Cloudflare R2). */
+  pdf?: string | PdfPadData | null
   createdAt: number
   updatedAt: number
   /** Epoch ms, or 0 when the pad never expires. */
@@ -122,6 +125,7 @@ export async function createPad(id: string, duration: Duration, turnstileToken: 
         ...(kind === 'sheet' ? { sheet: { cells: {}, rows: 20, cols: 8 } } : {}),
         ...(kind === 'whiteboard' ? { board: serializeWhiteboard(emptyWhiteboard()) } : {}),
         ...(kind === 'slides' ? { slides: serializeSlides(emptySlidesDeck()) } : {}),
+        ...(kind === 'pdf' ? { pdf: serializePdfPad(emptyPdfPad()) } : {}),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
         expiresAt,
@@ -164,6 +168,7 @@ export interface PadSave {
   sheet: SheetData | null
   board: WhiteboardData | null
   slides: SlidesData | null
+  pdf: PdfPadData | null
 }
 
 export const savePad = (id: string, data: PadSave) => {
@@ -175,11 +180,13 @@ export const savePad = (id: string, data: PadSave) => {
   if (serializedSlides && serializedSlides.length > MAX_CONTENT) {
     return Promise.reject(new Error('Slides presentation exceeds the 1 MB storage limit.'))
   }
+  const serializedPdf = data.pdf ? serializePdfPad(data.pdf) : null
   return update(padRef(id), {
     ...data,
     sheet: data.sheet ?? null,
     board: serializedBoard,
     slides: serializedSlides,
+    pdf: serializedPdf,
     updatedAt: serverTimestamp(),
   })
 }

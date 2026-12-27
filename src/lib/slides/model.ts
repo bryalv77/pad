@@ -361,7 +361,7 @@ export function applyThemeToDeck(
   }
 }
 
-/** Starter decks inspired by HeyPuter Presentation's built-in multi-slide decks. */
+/** Built-in multi-slide starter decks. */
 export interface StarterDeckDef {
   id: string
   name: string
@@ -692,7 +692,7 @@ export interface AccessibilityIssue {
   fixLabel?: string
 }
 
-/** Runs an accessibility audit across the deck (inspired by HeyPuter's Accessibility Checker). */
+/** Runs an accessibility audit across the deck. */
 export function checkDeckAccessibility(deck: SlidesData): AccessibilityIssue[] {
   const issues: AccessibilityIssue[] = []
   deck.slides.forEach((slide, idx) => {

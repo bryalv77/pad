@@ -1,0 +1,13 @@
+# Neon PostgreSQL connection string (use pooled or direct URL from Neon Console)
+DATABASE_URL=postgresql://user:password@ep-example.us-east-2.aws.neon.tech/neondb?sslmode=require
+# Random 32+ byte secret for Better Auth signing (`openssl rand -base64 32`)
+BETTER_AUTH_SECRET=replace-with-random-32-byte-secret
+# Public base URL of the app (Pages domain in production, Vite origin in dev)
+BETTER_AUTH_URL=http://localhost:5173
+# Optional: comma-separated list of trusted CORS/auth origins
+TRUSTED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,https://pad.bryanalvarado.com,https://pad-anl.pages.dev
+# Optional: Google OAuth via Better Auth
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Optional: Neon Auth JWKS URL if you also enable managed Neon Auth tokens
+NEON_AUTH_JWKS_URL=

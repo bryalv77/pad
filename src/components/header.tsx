@@ -1,6 +1,8 @@
-import { NotebookPen } from 'lucide-react'
+import { LayoutGrid, NotebookPen } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { AccountMenu } from '@/components/auth/account-menu'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { Button } from '@/components/ui/button'
 
 export function Header({ children }: { children?: React.ReactNode }) {
   return (
@@ -9,8 +11,13 @@ export function Header({ children }: { children?: React.ReactNode }) {
         <NotebookPen className="size-5" />
         Pad
       </Link>
+      <Button render={<Link to="/apps" />} nativeButton={false} variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-foreground">
+        <LayoutGrid className="size-3.5" />
+        Apps
+      </Button>
       <div className="ml-auto flex items-center gap-1">
         {children}
+        <AccountMenu />
         <ThemeToggle />
       </div>
     </header>

@@ -41,13 +41,16 @@
           ".validate": "newData.isString() && newData.val().matches(/^(default|arial|verdana|tahoma|trebuchet|georgia|times|courier|comic|garamond)$/)"
         },
         "kind": {
-          ".validate": "newData.isString() && (newData.val() == 'pad' || newData.val() == 'sheet' || newData.val() == 'whiteboard' || newData.val() == 'slides')"
+          ".validate": "newData.isString() && (newData.val() == 'pad' || newData.val() == 'sheet' || newData.val() == 'whiteboard' || newData.val() == 'slides' || newData.val() == 'pdf')"
         },
         "board": {
           ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 1000000)"
         },
         "slides": {
           ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 1000000)"
+        },
+        "pdf": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 10000)"
         },
         "sheet": {
           ".validate": "!newData.exists() || newData.hasChildren(['rows', 'cols'])",

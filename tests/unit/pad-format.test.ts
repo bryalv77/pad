@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_FONT } from '@/lib/fonts'
 import { setCell } from '@/lib/sheet'
-import { draftFromPad, toMarkdownMode, toPadMode, toRichMode, toSheetMode, toSlidesMode, toWhiteboardMode } from '@/lib/pad-format'
+import {
+  draftFromPad,
+  toMarkdownMode,
+  toPadMode,
+  toPdfMode,
+  toRichMode,
+  toSheetMode,
+  toSlidesMode,
+  toWhiteboardMode,
+} from '@/lib/pad-format'
 
 describe('pad format', () => {
   it('fills in defaults for pads saved before fonts and markdown existed', () => {
@@ -15,6 +24,7 @@ describe('pad format', () => {
       sheet: null,
       board: null,
       slides: null,
+      pdf: null,
     })
   })
 
@@ -135,5 +145,38 @@ describe('pad format', () => {
     expect(draft.kind).toBe('slides')
     expect(draft.slides?.themeId).toBe('midnight')
     expect(draft.slides?.slides[0].elements[0].text).toBe('Deck Title')
+  })
+
+  it('switches into pdf mode and hydrates serialized pdf metadata', () => {
+    const draft = draftFromPad({ content: '<p>Notes</p>' })
+    const pdfDraft = toPdfMode(draft)
+    expect(pdfDraft.kind).toBe('pdf')
+    expect(pdfDraft.sheet).toBeNull()
+    expect(pdfDraft.board).toBeNull()
+    expect(pdfDraft.slides).toBeNull()
+    expect(pdfDraft.pdf).toEqual({
+      activePath: null,
+      fileName: 'Untitled.pdf',
+      size: 0,
+      updatedAt: 0,
+    })
+
+    const hydrated = draftFromPad({
+      kind: 'pdf',
+      pdf: JSON.stringify({
+        activePath: 'pads/my-pad/report.pdf',
+        fileName: 'report.pdf',
+        size: 4096,
+        updatedAt: 1700000000000,
+      }),
+    })
+    expect(hydrated.kind).toBe('pdf')
+    expect(hydrated.pdf?.activePath).toBe('pads/my-pad/report.pdf')
+    expect(hydrated.pdf?.fileName).toBe('report.pdf')
+
+    const back = toPadMode(hydrated)
+    expect(back.kind).toBe('pad')
+    expect(back.pdf).toBeNull()
+    expect(back.content).toContain('report.pdf')
   })
 })

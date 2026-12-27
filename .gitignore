@@ -27,6 +27,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+.dev.vars
+backend/.dev.vars
 .firebase/
 firebase-debug.log*
 
@@ -40,3 +42,4 @@ test-results/
 .code-review-graph/
 
 .wrangler/
+.cache/

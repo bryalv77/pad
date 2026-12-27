@@ -1,7 +1,11 @@
+packages:
+  - '.'
+  - 'backend'
 nodeLinker: hoisted
 allowBuilds:
   "@firebase/util": true
   "esbuild": true
   "fsevents": true
   "protobufjs": true
+  "tesseract.js": false
   "workerd": true

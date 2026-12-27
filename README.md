@@ -16,6 +16,34 @@ Copy `.env.example` to `.env` and fill in the Firebase / reCAPTCHA values.
 - **Fonts** — ten web-safe font stacks (Arial, Georgia, Verdana, Times, Courier, …). The choice applies to the whole pad and is saved with it.
 - **Markdown** — the *Markdown* toggle switches between the rich editor and a raw Markdown source editor, converting content both ways. Inside Markdown mode, **Write / Preview** switches between the source and a sanitized rendered preview.
 - **Sheets** — choose *Pad* or *Sheet* when creating, or toggle **Sheet** in the editor later. Sheets are synced cell-by-cell like pads and support `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, arithmetic (`+ - * /`), cell references and ranges (`A1:B5`), with spreadsheet-style errors (`#DIV/0!`, `#CYCLE!`, …). Switching modes preserves content: pad lines seed column A, and sheet values become readable pad text.
+- **PDF** — full PDF workspace (editing, annotations, forms, signatures & certificates, OCR, redaction, organize/split/combine/compare, Word/Excel/PowerPoint/HTML/image export, compression, flatten, password protection, accessibility & PDF/A) backed by **Cloudflare R2** (`PDF_BUCKET` → `pad-files`) via `functions/api/pdf.ts`.
+- **Workspace Suite (46 native React + TypeScript apps)** — built 100% natively in `src/apps/` with Tailwind CSS v4, shadcn/ui, Lucide icons, lazy code-splitting, local-first persistence, and optional cloud sync via our Hono + Better Auth + NeonDB backend: Office (`notes`, `records`), Collaboration (`meetings`, `teamchat`, `email`, `contacts`, `calendar`, `signatures`), Creative Tools (`photo-studio`, `video-studio`, `vector-studio`, `audio-studio`, `music-studio`, `3d`), Engineering (`cad`, `parametric`, `circuits`, `building-design`), Productivity (`tasks`, `projects`, `wiki`, `time-tracking`, `survey`), Finance (`accounting`, `invoicing`, `expense`, `cap-table`), Business (`crm`, `help-desk`, `contracts`, `pos`, `inventory`, `assets`, `hiring`, `shifts`, `childcare`, `field-service`, `legal`, `fleet`, `property-management`), Developer Tools (`api-client`), and Games (`chess`, `backgammon`, `checkers`, `solitaire`, `sudoku`).
+
+## Backend (Hono + Better Auth + NeonDB + Wrangler)
+
+The `backend/` workspace is a Cloudflare Worker built with **Hono**, **Better Auth**, **Drizzle ORM**, **Neon PostgreSQL**, and **Cloudflare R2** (`STORAGE_BUCKET` → `pad-files`, strictly for user-uploaded files).
+
+```bash
+# 1. Configure local secrets
+cp backend/.dev.vars.example backend/.dev.vars
+
+# 2. Push schema to Neon PostgreSQL (or apply backend/drizzle/0000_init.sql)
+DATABASE_URL="postgresql://..." pnpm run backend:db:push
+
+# 3. Run backend locally alongside Vite (`pnpm run dev`)
+pnpm run backend:dev
+
+# 4. Configure production secrets & deploy with Wrangler
+cd backend
+wrangler secret put DATABASE_URL
+wrangler secret put BETTER_AUTH_SECRET
+# Optional Google OAuth:
+# wrangler secret put GOOGLE_CLIENT_ID
+# wrangler secret put GOOGLE_CLIENT_SECRET
+pnpm run deploy
+```
+
+In Cloudflare Pages (`pad`), bind the deployed `pad-api` Worker as a Service Binding named `BACKEND` (or set `BACKEND_URL` to your Worker URL) so `/api/auth/*`, `/api/workspace/*`, and `/api/health` proxy seamlessly on the same origin.
 
 ## Tests
 
