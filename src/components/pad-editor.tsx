@@ -1,12 +1,10 @@
 import * as Sentry from '@sentry/react'
 import { useEditor, type Editor } from '@tiptap/react'
-import { onValue } from 'firebase/database'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { PadEditorSurface } from '@/components/pad-editor-surface'
 import { importDocumentFile } from '@/lib/doc-io'
 import { padExtensions } from '@/lib/editor-extensions'
-import { auth } from '@/lib/firebase'
 import type { FontId } from '@/lib/fonts'
 import { ImageError, imageToDataUrl } from '@/lib/image'
 import { markdownToHtml } from '@/lib/markdown'
@@ -22,10 +20,11 @@ import {
   type PadDraft,
   type PadKind,
 } from '@/lib/pad-format'
-import { isExpired, MAX_CONTENT, padRef, savePad, type Pad } from '@/lib/pads'
+import { createClientId, MAX_CONTENT, savePad, subscribePad } from '@/lib/pads'
 import type { PdfPadData } from '@/lib/pdf-pad'
 import type { SheetData } from '@/lib/sheet'
 import type { SlidesData } from '@/lib/slides/types'
+import { getGuestId } from '@/lib/use-app-state'
 import type { WhiteboardData } from '@/lib/whiteboard/types'
 
 export type SaveStatus = 'saved' | 'saving' | 'error'
@@ -70,9 +69,9 @@ async function insertImages(editor: Editor, files: File[]) {
 const imageFiles = (list?: FileList | null) =>
   Array.from(list ?? []).filter((f) => f.type.startsWith('image/'))
 
-const SAVE_DELAY = 1500 // the database rules allow one write per second per pad
+const SAVE_DELAY = 1000 // debounce edits before persisting to Cloudflare Durable Objects
 
-/** Rich-text or Markdown editor kept in sync with a Realtime Database pad (last write wins). */
+/** Rich-text or Markdown editor kept in sync with a Cloudflare Durable Object pad (last write wins). */
 export function PadEditor({
   id,
   initialContent,
@@ -101,6 +100,7 @@ export function PadEditor({
     }),
   )
   const draftRef = useRef(draft)
+  const clientIdRef = useRef(createClientId())
   const dirty = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -116,7 +116,7 @@ export function PadEditor({
       clearTimeout(timer.current)
       timer.current = setTimeout(async () => {
         try {
-          await savePad(id, draftRef.current)
+          await savePad(id, draftRef.current, clientIdRef.current)
           dirty.current = false
           onStatus('saved')
         } catch (e) {
@@ -207,13 +207,7 @@ export function PadEditor({
     commit({ pdf, kind: 'pdf' })
   }
 
-  const getAuthToken = useCallback(async () => {
-    try {
-      return (await auth.currentUser?.getIdToken()) ?? null
-    } catch {
-      return null
-    }
-  }, [])
+  const getAuthToken = useCallback(async () => getGuestId(), [])
 
   async function importDoc(file: File) {
     if (!editor) return
@@ -231,17 +225,18 @@ export function PadEditor({
     }
   }
 
-  // Live updates from other people editing the same pad.
+  // Live updates from other people editing the same pad via Durable Object WebSockets.
   useEffect(() => {
     if (!editor) return
-    return onValue(padRef(id), (snap) => {
-      const pad = snap.val() as Pad | null
-      if (!pad || isExpired(pad)) return onGone()
-      if (dirty.current) return
-      const next = draftFromPad(pad)
-      draftRef.current = next
-      setDraft(next)
-      if (!next.markdownMode) editor.commands.setContent(next.content, { emitUpdate: false })
+    return subscribePad(id, clientIdRef.current, {
+      onUpdate: (pad) => {
+        if (dirty.current) return
+        const next = draftFromPad(pad)
+        draftRef.current = next
+        setDraft(next)
+        if (!next.markdownMode) editor.commands.setContent(next.content, { emitUpdate: false })
+      },
+      onGone,
     })
   }, [editor, id, onGone])
 

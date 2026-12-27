@@ -2,6 +2,7 @@
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "pad-api",
   "main": "src/index.ts",
+  "workers_dev": false,
   "compatibility_date": "2026-11-23",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
@@ -13,6 +14,24 @@
       "binding": "STORAGE_BUCKET",
       "bucket_name": "pad-files",
       "preview_bucket_name": "pad-files"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PAD_ROOM",
+        "class_name": "PadRoom"
+      },
+      {
+        "name": "PAD_QUOTA",
+        "class_name": "PadQuota"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["PadRoom", "PadQuota"]
     }
   ]
 }

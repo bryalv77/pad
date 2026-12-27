@@ -21,11 +21,25 @@ export function getPadContext() {
 }
 
 function apiBaseUrl() {
-  const host = globalThis.location?.hostname || '';
-  if (host.endsWith('.firebaseapp.com') || host.endsWith('.web.app')) {
-    return 'https://pad.bryanalvarado.com/api/pdf';
-  }
   return '/api/pdf';
+}
+
+function getGuestId() {
+  try {
+    const key = 'pad:guest-id';
+    let id = globalThis.localStorage?.getItem(key);
+    if (!id || !/^[a-zA-Z0-9_-]{8,64}$/.test(id)) {
+      const rand =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID().replace(/-/g, '')
+          : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+      id = `g_${rand}`;
+      globalThis.localStorage?.setItem(key, id);
+    }
+    return id;
+  } catch {
+    return 'g_anonymous_session';
+  }
 }
 
 let tokenReqSeq = 0;
@@ -161,11 +175,21 @@ async function r2Fetch(params, { method = 'GET', body, headers = {}, signal } = 
   const token = await getAuthToken();
   signal?.throwIfAborted();
   const reqHeaders = new Headers(headers);
-  if (token) reqHeaders.set('Authorization', `Bearer ${token}`);
+  const guestId = token || getGuestId();
+  if (guestId) {
+    reqHeaders.set('X-Guest-Id', guestId);
+    reqHeaders.set('Authorization', `Bearer ${guestId}`);
+  }
 
   let res;
   try {
-    res = await fetch(url.toString(), { method, body, headers: reqHeaders, signal });
+    res = await fetch(url.toString(), {
+      method,
+      body,
+      headers: reqHeaders,
+      credentials: 'include',
+      signal,
+    });
   } catch (error) {
     if (error?.name === 'AbortError' || signal?.aborted) throw error;
     const failure = new Error(

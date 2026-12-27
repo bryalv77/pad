@@ -97,31 +97,36 @@ for (const [label, needle] of metaChecks) {
 }
 
 section('Security / hosting config')
-let firebase = ''
+let headersCfg = ''
 try {
-  firebase = read('firebase.json').text
-  record('firebase.json exists', true)
+  headersCfg = read('public/_headers').text
+  record('public/_headers exists', true)
 } catch {
-  record('firebase.json exists', false)
+  record('public/_headers exists', false)
 }
 const configChecks = [
-  ['SPA rewrite to index.html', '"destination": "/index.html"'],
   ['Content-Security-Policy', 'Content-Security-Policy'],
-  ['nosniff enabled', '"X-Content-Type-Options"'],
+  ['nosniff enabled', 'X-Content-Type-Options: nosniff'],
   ['HSTS enabled', 'Strict-Transport-Security'],
   ['immutable asset caching', 'immutable'],
 ]
 for (const [label, needle] of configChecks) {
-  record(label, contains(firebase, needle))
+  record(label, contains(headersCfg, needle))
 }
 
-// Firebase drops empty objects, so a new sheet's `cells: {}` does not count as a
-// child. Requiring it in hasChildren makes every sheet creation fail in prod.
 try {
-  const rules = read('database.rules.json').text
-  record('sheet rule allows empty cells', !contains(rules, "hasChildren(['cells'"))
+  const wrangler = read('wrangler.jsonc').text
+  record('wrangler.jsonc binds BACKEND worker', contains(wrangler, '"binding": "BACKEND"'))
+  record('wrangler.jsonc binds PDF_BUCKET R2', contains(wrangler, '"binding": "PDF_BUCKET"'))
 } catch {
-  record('sheet rule allows empty cells', false, 'database.rules.json missing')
+  record('wrangler.jsonc exists', false, 'wrangler.jsonc missing')
+}
+
+try {
+  const redirects = read('public/_redirects').text
+  record('SPA rewrite to index.html', contains(redirects, '/index.html'))
+} catch {
+  record('SPA rewrite to index.html', false, 'public/_redirects missing')
 }
 
 section('Bundled safeguards')

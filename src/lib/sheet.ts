@@ -338,7 +338,7 @@ export function setRangeStyle(sheet: SheetData, range: CellRange, patch: Partial
     for (let c = range.left; c <= range.right; c++) {
       const addr = `${columnLabel(c)}${r + 1}`
       const merged: CellStyle = { ...(styles[addr] ?? {}), ...patch }
-      // Drop falsy / default entries so Firebase stays compact
+      // Drop falsy / default entries so stored sheet JSON stays compact
       if (!merged.b) delete merged.b
       if (!merged.i) delete merged.i
       if (!merged.u) delete merged.u

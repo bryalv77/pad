@@ -1,5 +1,5 @@
 /**
- * Every deploy replaces the content-hashed files in dist, and Firebase Hosting only
+ * Every deploy replaces the content-hashed files in dist, and Cloudflare Pages only
  * serves the current release. A tab that was opened before a deploy keeps running the
  * old entry chunk, whose lazy route imports (e.g. the /:id pad page) point at file
  * names that no longer exist. The SPA rewrite then answers those requests with

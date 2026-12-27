@@ -251,6 +251,11 @@ export default defineConfig({
         target: 'http://127.0.0.1:8787',
         changeOrigin: true,
       },
+      '/api/pads': {
+        target: 'http://127.0.0.1:8787',
+        changeOrigin: true,
+        ws: true,
+      },
       '/api/workspace': {
         target: 'http://127.0.0.1:8787',
         changeOrigin: true,
@@ -281,7 +286,6 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
-            { name: 'firebase', test: /node_modules[\\/](@firebase|firebase)[\\/]/ },
             { name: 'editor', test: /node_modules[\\/](@tiptap|prosemirror-[^\\/]+|linkifyjs)[\\/]/ },
             { name: 'sentry', test: /node_modules[\\/]@sentry[\\/]/ },
           ],

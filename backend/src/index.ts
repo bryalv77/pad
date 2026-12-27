@@ -1,9 +1,12 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { createAuth, parseTrustedOrigins, resolveActor } from './auth'
+import { PadQuota } from './pad-quota'
+import { PadRoom } from './pad-room'
 import { fsRoutes } from './routes/fs'
 import { kvRoutes } from './routes/kv'
 import { netRoutes } from './routes/net'
+import { padRoutes } from './routes/pads'
 import { roomRoutes } from './routes/rooms'
 import type { Env } from './types'
 
@@ -34,6 +37,7 @@ app.get('/api/health', (c) =>
     dbConfigured: Boolean(c.env.DATABASE_URL),
     authConfigured: Boolean(c.env.DATABASE_URL && c.env.BETTER_AUTH_SECRET),
     r2Configured: Boolean(c.env.STORAGE_BUCKET),
+    padsConfigured: Boolean(c.env.PAD_ROOM && c.env.PAD_QUOTA),
     googleOAuthConfigured: Boolean(c.env.GOOGLE_CLIENT_ID && c.env.GOOGLE_CLIENT_SECRET),
     neonAuthConfigured: Boolean(c.env.NEON_AUTH_JWKS_URL),
   }),
@@ -72,9 +76,11 @@ app.get('/api/workspace/whoami', async (c) => {
   })
 })
 
+app.route('/api/pads', padRoutes)
 app.route('/api/workspace/state', kvRoutes)
 app.route('/api/workspace/files', fsRoutes)
 app.route('/api/workspace/proxy', netRoutes)
 app.route('/api/workspace/rooms', roomRoutes)
 
+export { PadQuota, PadRoom }
 export default app

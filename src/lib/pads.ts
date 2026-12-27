@@ -1,15 +1,14 @@
 import * as Sentry from '@sentry/react'
-import { get, onValue, ref, serverTimestamp, update } from 'firebase/database'
-import { db, ensureUser, proveHuman } from '@/lib/firebase'
+import type { CreateResult } from '@/lib/cooldown'
 import { DEFAULT_FONT, type FontId } from '@/lib/fonts'
 import type { PadKind } from '@/lib/pad-format'
 import { emptyPdfPad, serializePdfPad, type PdfPadData } from '@/lib/pdf-pad'
 import type { SheetData } from '@/lib/sheet'
 import { emptySlidesDeck, serializeSlides } from '@/lib/slides/model'
 import type { SlidesData } from '@/lib/slides/types'
+import { workspaceHeaders } from '@/lib/use-app-state'
 import { emptyWhiteboard, serializeWhiteboard } from '@/lib/whiteboard/model'
 import type { WhiteboardData } from '@/lib/whiteboard/types'
-import { cooldownRemaining, type CreateResult } from '@/lib/cooldown'
 
 export type Duration = '1d' | '60d' | 'forever'
 
@@ -28,11 +27,11 @@ export interface Pad {
   kind: PadKind
   /** Present only when kind is 'sheet'. */
   sheet: SheetData | null
-  /** Present only when kind is 'whiteboard' (JSON string in RTDB). */
+  /** Present only when kind is 'whiteboard' (JSON string). */
   board?: string | WhiteboardData | null
-  /** Present only when kind is 'slides' (JSON string in RTDB). */
+  /** Present only when kind is 'slides' (JSON string). */
   slides?: string | SlidesData | null
-  /** Present only when kind is 'pdf' (JSON string in RTDB pointing to Cloudflare R2). */
+  /** Present only when kind is 'pdf' (JSON string pointing to Cloudflare R2). */
   pdf?: string | PdfPadData | null
   createdAt: number
   updatedAt: number
@@ -44,7 +43,6 @@ export interface Pad {
 export const MAX_CONTENT = 1_000_000
 export const MAX_PADS_PER_USER = 20
 
-const DAY = 24 * 60 * 60 * 1000
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]{3,38}[a-z0-9]$/
 
 export const normalizeId = (raw: string) => raw.trim().toLowerCase().replace(/\s+/g, '-')
@@ -53,110 +51,79 @@ export const isValidId = (id: string) => ID_PATTERN.test(id)
 
 export const isExpired = (pad: Pad) => pad.expiresAt !== 0 && pad.expiresAt <= Date.now()
 
-export const padRef = (id: string) => ref(db, `pads/${id}`)
-
-/** The database reports denials as `PERMISSION_DENIED` over the socket, but the REST path throws a bare "Permission denied" Error. */
-const isDenied = (e: unknown) => {
-  const { code, message } = e as { code?: string; message?: string }
-  return /permission[-_ ]?denied/i.test(`${code ?? ''} ${message ?? ''}`)
-}
-
-/** Returns the pad, or null if it doesn't exist or has expired (rules hide expired pads). */
-export async function getPad(id: string): Promise<Pad | null> {
-  await ensureUser()
-  try {
-    const snap = await get(padRef(id))
-    return snap.exists() ? (snap.val() as Pad) : null
-  } catch (e) {
-    if (isDenied(e)) return null
-    throw e
-  }
-}
-
-/** Clock skew between this device and the database server, in ms (0 if unavailable). */
-const serverTimeOffset = () =>
-  new Promise<number>((resolve) => {
-    const timeout = setTimeout(() => resolve(0), 3000)
-    onValue(
-      ref(db, '.info/serverTimeOffset'),
-      (snap) => {
-        clearTimeout(timeout)
-        resolve((snap.val() as number | null) ?? 0)
-      },
-      () => resolve(0),
-      { onlyOnce: true },
-    )
-  })
-
 export type { CreateResult } from '@/lib/cooldown'
 
-/** Atomically creates a pad and bumps the caller's quota. The database rules enforce every limit. */
-export async function createPad(id: string, duration: Duration, turnstileToken: string, kind: PadKind = 'pad'): Promise<CreateResult> {
-  const uid = await ensureUser()
-  await proveHuman(turnstileToken)
-  await purgeOwnExpired(uid)
-  const quota = (await get(ref(db, `quota/${uid}`))).val() as { count?: number; last?: number } | null
-  const count = quota?.count ?? 0
-  if (count >= MAX_PADS_PER_USER) {
-    Sentry.logger.warn('Pad creation blocked: quota limit reached', { padId: id, kind, quotaCount: count })
+/** Generates a per-tab client identifier so WebSocket broadcasts skip our own saves. */
+export function createClientId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID().replace(/-/g, '')
+  }
+  return `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
+}
+
+/** Returns the pad from Cloudflare Durable Objects, or null if it doesn't exist or has expired. */
+export async function getPad(id: string): Promise<Pad | null> {
+  const res = await fetch(`/api/pads/${encodeURIComponent(id)}`, {
+    method: 'GET',
+    credentials: 'include',
+    headers: workspaceHeaders(),
+  })
+  if (res.status === 404) return null
+  if (!res.ok) {
+    throw Object.assign(new Error(`Failed to load pad (${res.status})`), { code: `http-${res.status}` })
+  }
+  const data = (await res.json()) as { pad?: Pad | null }
+  return data.pad ?? null
+}
+
+/** Atomically creates a pad on Cloudflare (Turnstile + Durable Object quota + room). */
+export async function createPad(
+  id: string,
+  duration: Duration,
+  turnstileToken: string,
+  kind: PadKind = 'pad',
+): Promise<CreateResult> {
+  const res = await fetch('/api/pads', {
+    method: 'POST',
+    credentials: 'include',
+    headers: workspaceHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({
+      id,
+      duration,
+      kind,
+      font: DEFAULT_FONT,
+      turnstileToken,
+      ...(kind === 'sheet' ? { sheet: { cells: {}, rows: 20, cols: 8 } } : {}),
+      ...(kind === 'whiteboard' ? { board: serializeWhiteboard(emptyWhiteboard()) } : {}),
+      ...(kind === 'slides' ? { slides: serializeSlides(emptySlidesDeck()) } : {}),
+      ...(kind === 'pdf' ? { pdf: serializePdfPad(emptyPdfPad()) } : {}),
+    }),
+  })
+
+  const payload = (await res.json().catch(() => null)) as
+    | { status?: string; waitMs?: number; code?: string }
+    | null
+
+  if (res.ok && payload?.status === 'created') {
+    Sentry.logger.info('Pad created', { padId: id, kind, duration })
+    return { status: 'created' }
+  }
+  if (res.status === 409 || payload?.status === 'taken') {
+    Sentry.logger.info('Pad creation rejected: name already taken', { padId: id, kind })
+    return { status: 'taken' }
+  }
+  if (payload?.status === 'limit') {
+    Sentry.logger.warn('Pad creation blocked: quota limit reached', { padId: id, kind })
     return { status: 'limit' }
   }
-
-  // Use Firebase's server time: a skewed device clock must not make the client
-  // think the cooldown ended while the rules still reject the write.
-  const offset = await serverTimeOffset()
-  const serverNow = Date.now() + offset
-  const remaining = cooldownRemaining(quota?.last ?? null, serverNow)
-  if (remaining > 0) {
-    Sentry.logger.warn('Pad creation blocked: cooldown active', { padId: id, kind, waitMs: remaining })
-    return { status: 'slow', waitMs: remaining }
+  if (payload?.status === 'slow' && typeof payload.waitMs === 'number') {
+    Sentry.logger.warn('Pad creation blocked: cooldown active', { padId: id, kind, waitMs: payload.waitMs })
+    return { status: 'slow', waitMs: payload.waitMs }
   }
 
-  const now = serverNow
-  const expiresAt = duration === 'forever' ? 0 : now + (duration === '1d' ? 1 : 60) * DAY - 60_000
-  try {
-    await update(ref(db), {
-      [`pads/${id}`]: {
-        content: '',
-        markdown: '',
-        markdownMode: false,
-        font: DEFAULT_FONT,
-        kind,
-        ...(kind === 'sheet' ? { sheet: { cells: {}, rows: 20, cols: 8 } } : {}),
-        ...(kind === 'whiteboard' ? { board: serializeWhiteboard(emptyWhiteboard()) } : {}),
-        ...(kind === 'slides' ? { slides: serializeSlides(emptySlidesDeck()) } : {}),
-        ...(kind === 'pdf' ? { pdf: serializePdfPad(emptyPdfPad()) } : {}),
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        expiresAt,
-        owner: uid,
-      },
-      [`quota/${uid}/count`]: count + 1,
-      [`quota/${uid}/last`]: serverTimestamp(),
-      [`quota/${uid}/pads/${id}`]: expiresAt,
-    })
-    Sentry.logger.info('Pad created', { padId: id, kind, duration, quotaCount: count + 1 })
-    return { status: 'created' }
-  } catch (e) {
-    if (!isDenied(e)) throw e
-    // Denied: either the name is taken, or something in the write failed validation.
-    if (await getPad(id)) {
-      Sentry.logger.info('Pad creation rejected: name already taken', { padId: id, kind })
-      return { status: 'taken' }
-    }
-    const last = ((await get(ref(db, `quota/${uid}/last`))).val() as number | null) ?? null
-    const remaining = cooldownRemaining(last, serverNow)
-    if (remaining > 0) {
-      Sentry.logger.warn('Pad creation rejected by rules: cooldown active', { padId: id, kind, waitMs: remaining })
-      return { status: 'slow', waitMs: remaining }
-    }
-    // Not a rate limit — surface the real rejection instead of blaming the user's speed.
-    const code = (e as { code?: string })?.code ?? 'unknown'
-    Sentry.logger.error('Pad creation rejected by database rules', { padId: id, kind, duration, code })
-    Sentry.captureException(e, { tags: { action: 'create_pad', kind } })
-    console.error('[pad] create rejected', e)
-    return { status: 'error', code }
-  }
+  const code = payload?.code ?? `http-${res.status}`
+  Sentry.logger.error('Pad creation rejected', { padId: id, kind, duration, code })
+  return { status: 'error', code }
 }
 
 export interface PadSave {
@@ -171,46 +138,175 @@ export interface PadSave {
   pdf: PdfPadData | null
 }
 
-export const savePad = (id: string, data: PadSave) => {
+export async function savePad(id: string, data: PadSave, clientId?: string): Promise<void> {
   const serializedBoard = data.board ? serializeWhiteboard(data.board) : null
   if (serializedBoard && serializedBoard.length > MAX_CONTENT) {
-    return Promise.reject(new Error('Whiteboard exceeds the 1 MB storage limit.'))
+    throw new Error('Whiteboard exceeds the 1 MB storage limit.')
   }
   const serializedSlides = data.slides ? serializeSlides(data.slides) : null
   if (serializedSlides && serializedSlides.length > MAX_CONTENT) {
-    return Promise.reject(new Error('Slides presentation exceeds the 1 MB storage limit.'))
+    throw new Error('Slides presentation exceeds the 1 MB storage limit.')
   }
   const serializedPdf = data.pdf ? serializePdfPad(data.pdf) : null
-  return update(padRef(id), {
-    ...data,
-    sheet: data.sheet ?? null,
-    board: serializedBoard,
-    slides: serializedSlides,
-    pdf: serializedPdf,
-    updatedAt: serverTimestamp(),
+
+  const res = await fetch(`/api/pads/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    credentials: 'include',
+    headers: workspaceHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({
+      ...data,
+      sheet: data.sheet ?? null,
+      board: serializedBoard,
+      slides: serializedSlides,
+      pdf: serializedPdf,
+      ...(clientId ? { clientId } : {}),
+    }),
   })
+
+  if (!res.ok) {
+    const err = (await res.json().catch(() => null)) as { message?: string; error?: string } | null
+    throw Object.assign(new Error(err?.message || `Failed to save pad (${res.status})`), {
+      code: err?.error || `http-${res.status}`,
+    })
+  }
 }
 
-/** Deletes the caller's expired pads and re-syncs their quota counter (once per tab session). */
-async function purgeOwnExpired(uid: string) {
-  if (sessionStorage.getItem('pad:purged')) return
-  sessionStorage.setItem('pad:purged', '1')
-  const mine = ((await get(ref(db, `quota/${uid}/pads`))).val() ?? {}) as Record<string, number>
-  const now = Date.now()
-  let alive = 0
-  let purged = false
-  for (const [id, expiresAt] of Object.entries(mine)) {
-    if (expiresAt === 0 || expiresAt > now) {
-      alive++
-      continue
-    }
-    purged = true
-    const index = { [`quota/${uid}/pads/${id}`]: null }
-    // If someone else has since reused the name, the pad delete is denied; just drop our index entry.
-    await update(ref(db), { ...index, [`pads/${id}`]: null }).catch(() => update(ref(db), index).catch(() => {}))
+interface SubscribeHandlers {
+  onUpdate: (pad: Pad) => void
+  onGone: () => void
+}
+
+/**
+ * Keeps a pad synced in real time via a Cloudflare Durable Object WebSocket.
+ * Automatically reconnects with exponential backoff and sends heartbeats.
+ */
+export function subscribePad(id: string, clientId: string, { onUpdate, onGone }: SubscribeHandlers): () => void {
+  let closed = false
+  let ws: WebSocket | null = null
+  let reconnectTimer: ReturnType<typeof setTimeout> | undefined
+  let pingTimer: ReturnType<typeof setInterval> | undefined
+  let attempt = 0
+
+  const wsUrl = () => {
+    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    return `${proto}//${window.location.host}/api/pads/${encodeURIComponent(id)}/ws?clientId=${encodeURIComponent(clientId)}`
   }
-  if (purged) {
-    Sentry.logger.info('Purged expired pads from quota', { remainingCount: alive })
-    await update(ref(db), { [`quota/${uid}/count`]: alive }).catch(() => {})
+
+  const cleanupSocket = () => {
+    if (pingTimer) {
+      clearInterval(pingTimer)
+      pingTimer = undefined
+    }
+    if (ws) {
+      ws.onopen = null
+      ws.onmessage = null
+      ws.onclose = null
+      ws.onerror = null
+      try {
+        ws.close()
+      } catch {
+        // ignore
+      }
+      ws = null
+    }
+  }
+
+  const scheduleReconnect = () => {
+    if (closed) return
+    const delay = Math.min(15_000, 1000 * 2 ** attempt)
+    attempt = Math.min(attempt + 1, 5)
+    reconnectTimer = setTimeout(() => {
+      if (closed) return
+      // Check if the pad expired while disconnected before opening a new socket.
+      getPad(id)
+        .then((pad) => {
+          if (closed) return
+          if (!pad || isExpired(pad)) {
+            onGone()
+            return
+          }
+          onUpdate(pad)
+          connect()
+        })
+        .catch(() => {
+          if (!closed) connect()
+        })
+    }, delay)
+  }
+
+  const connect = () => {
+    if (closed || typeof WebSocket === 'undefined') return
+    cleanupSocket()
+    try {
+      ws = new WebSocket(wsUrl())
+    } catch {
+      scheduleReconnect()
+      return
+    }
+
+    ws.onopen = () => {
+      attempt = 0
+      pingTimer = setInterval(() => {
+        if (ws?.readyState === WebSocket.OPEN) {
+          try {
+            ws.send(JSON.stringify({ type: 'ping' }))
+          } catch {
+            // ignore
+          }
+        }
+      }, 25_000)
+    }
+
+    ws.onmessage = (event) => {
+      if (closed || typeof event.data !== 'string') return
+      try {
+        const msg = JSON.parse(event.data) as {
+          type?: string
+          pad?: Pad
+          senderClientId?: string | null
+        }
+        if (msg.type === 'pad:gone') {
+          closed = true
+          cleanupSocket()
+          onGone()
+          return
+        }
+        if ((msg.type === 'pad:update' || msg.type === 'pad:sync') && msg.pad) {
+          if (msg.senderClientId && msg.senderClientId === clientId) return
+          if (isExpired(msg.pad)) {
+            closed = true
+            cleanupSocket()
+            onGone()
+            return
+          }
+          onUpdate(msg.pad)
+        }
+      } catch {
+        // ignore non-JSON messages (e.g. pong)
+      }
+    }
+
+    ws.onclose = (event) => {
+      cleanupSocket()
+      if (closed) return
+      if (event.code === 4100) {
+        closed = true
+        onGone()
+        return
+      }
+      scheduleReconnect()
+    }
+
+    ws.onerror = () => {
+      // onclose handles reconnection cleanly
+    }
+  }
+
+  connect()
+
+  return () => {
+    closed = true
+    clearTimeout(reconnectTimer)
+    cleanupSocket()
   }
 }

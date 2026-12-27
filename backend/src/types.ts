@@ -6,7 +6,10 @@ export interface Env {
   GOOGLE_CLIENT_ID?: string
   GOOGLE_CLIENT_SECRET?: string
   NEON_AUTH_JWKS_URL?: string
+  TURNSTILE_SECRET?: string
   STORAGE_BUCKET?: R2Bucket
+  PAD_ROOM?: DurableObjectNamespace
+  PAD_QUOTA?: DurableObjectNamespace
 }
 
 export interface Actor {

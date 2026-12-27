@@ -20,7 +20,7 @@ import {
 } from '@/lib/pad-format'
 import '@/index.css'
 
-/** Same editor UI as production, with in-memory persistence so e2e needs no Firebase. */
+/** Same editor UI as production, with in-memory persistence so e2e needs no backend. */
 function Harness() {
   const [draft, setDraft] = useState<PadDraft>(() =>
     draftFromPad({ content: '<h1>Hello</h1><p>World</p>' }),

@@ -1,5 +1,4 @@
 import * as Sentry from '@sentry/cloudflare'
-import { createRemoteJWKSet, jwtVerify } from 'jose'
 
 export interface R2HTTPMetadata {
   contentType?: string
@@ -52,8 +51,13 @@ export interface R2Bucket {
   list(options?: R2ListOptions): Promise<R2Objects>
 }
 
+export interface ServiceFetcher {
+  fetch(request: Request): Promise<Response>
+}
+
 export interface Env {
   PDF_BUCKET?: R2Bucket
+  BACKEND?: ServiceFetcher
 }
 
 export interface PdfFileRecord {
@@ -65,18 +69,14 @@ export interface PdfFileRecord {
   etag: string
 }
 
-const PROJECT = 'pad-note'
 const PAD_ID_PATTERN = /^[a-z0-9][a-z0-9-]{3,38}[a-z0-9]$/
+const GUEST_ID_PATTERN = /^[a-zA-Z0-9_-]{8,64}$/
 const MAX_PDF_BYTES = 100 * 1024 * 1024
-
-const jwks = createRemoteJWKSet(
-  new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'),
-)
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, PUT, POST, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-File-Name, X-Overwrite, sentry-trace, baggage',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Guest-Id, X-File-Name, X-Overwrite, sentry-trace, baggage',
 }
 
 const reply = (status: number, body: object) =>
@@ -132,23 +132,39 @@ function toRecord(obj: R2Object, padId: string): PdfFileRecord {
   }
 }
 
-async function authenticate(request: Request): Promise<string | null> {
-  const header = request.headers.get('Authorization') ?? ''
-  const match = /^Bearer\s+(.+)$/i.exec(header.trim())
-  if (!match) return null
-  try {
-    const { payload } = await jwtVerify(match[1], jwks, {
-      algorithms: ['RS256'],
-      issuer: `https://securetoken.google.com/${PROJECT}`,
-      audience: PROJECT,
-    })
-    return payload.sub ?? null
-  } catch (e) {
-    Sentry.logger.warn('PDF API rejected: invalid Firebase ID token', {
-      reason: e instanceof Error ? e.message : 'unknown',
-    })
-    return null
+async function authenticate(request: Request, env: Env): Promise<string | null> {
+  if (env.BACKEND && request.headers.get('Cookie')) {
+    try {
+      const origin = new URL(request.url).origin
+      const res = await env.BACKEND.fetch(
+        new Request(`${origin}/api/workspace/whoami`, {
+          method: 'GET',
+          headers: { Cookie: request.headers.get('Cookie') ?? '' },
+        }),
+      )
+      if (res.ok) {
+        const data = (await res.json()) as { signedIn?: boolean; user?: { id?: string } | null }
+        if (data.signedIn && data.user?.id) {
+          return data.user.id
+        }
+      }
+    } catch {
+      // Fall through to guest ID authentication
+    }
   }
+
+  const guestHeader = (request.headers.get('X-Guest-Id') ?? '').trim()
+  if (GUEST_ID_PATTERN.test(guestHeader)) {
+    return `guest:${guestHeader}`
+  }
+
+  const authHeader = request.headers.get('Authorization') ?? ''
+  const match = /^Bearer\s+(.+)$/i.exec(authHeader.trim())
+  if (match && GUEST_ID_PATTERN.test(match[1])) {
+    return `guest:${match[1]}`
+  }
+
+  return null
 }
 
 function validateContext(request: Request, env: Env): { url: URL; padId: string; bucket: R2Bucket } | Response {
@@ -184,7 +200,7 @@ async function pickAvailableKey(bucket: R2Bucket, padId: string, requestedName: 
 }
 
 export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
-  const uid = await authenticate(request)
+  const uid = await authenticate(request, env)
   if (!uid) return reply(401, { error: 'unauthorized', message: 'Authentication required.' })
   const ctx = validateContext(request, env)
   if (ctx instanceof Response) return ctx
@@ -232,7 +248,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
 }
 
 export async function onRequestPut({ request, env }: { request: Request; env: Env }): Promise<Response> {
-  const uid = await authenticate(request)
+  const uid = await authenticate(request, env)
   if (!uid) return reply(401, { error: 'unauthorized', message: 'Authentication required.' })
   const ctx = validateContext(request, env)
   if (ctx instanceof Response) return ctx
@@ -288,7 +304,7 @@ export async function onRequestPut({ request, env }: { request: Request; env: En
 }
 
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
-  const uid = await authenticate(request)
+  const uid = await authenticate(request, env)
   if (!uid) return reply(401, { error: 'unauthorized', message: 'Authentication required.' })
   const ctx = validateContext(request, env)
   if (ctx instanceof Response) return ctx
@@ -342,7 +358,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
 }
 
 export async function onRequestDelete({ request, env }: { request: Request; env: Env }): Promise<Response> {
-  const uid = await authenticate(request)
+  const uid = await authenticate(request, env)
   if (!uid) return reply(401, { error: 'unauthorized', message: 'Authentication required.' })
   const ctx = validateContext(request, env)
   if (ctx instanceof Response) return ctx

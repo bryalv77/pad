@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import app from '../src/index'
+import { computeExpiresAt, isValidPadId, MAX_CONTENT, validatePadSave } from '../src/pad-room'
 import { basenameOf, normalizeFsPath, parentOf } from '../src/routes/fs'
 import { globToSqlLike } from '../src/routes/kv'
 import { isAllowedProxyUrl } from '../src/routes/net'
@@ -48,5 +49,39 @@ describe('backend helpers', () => {
     const who = (await whoami.json()) as { signedIn: boolean; user: { isGuest: boolean } }
     expect(who.signedIn).toBe(false)
     expect(who.user.isGuest).toBe(true)
+  })
+
+  it('validates pad IDs, durations, and save payloads', () => {
+    expect(isValidPadId('my-meeting-notes')).toBe(true)
+    expect(isValidPadId('ab')).toBe(false)
+    expect(isValidPadId('-bad-id')).toBe(false)
+    expect(isValidPadId('BAD_ID')).toBe(false)
+
+    const now = 1_700_000_000_000
+    expect(computeExpiresAt('forever', now)).toBe(0)
+    expect(computeExpiresAt('1d', now)).toBe(now + 24 * 60 * 60 * 1000 - 60_000)
+    expect(computeExpiresAt('60d', now)).toBe(now + 60 * 24 * 60 * 60 * 1000 - 60_000)
+    expect(computeExpiresAt('invalid', now)).toBeNull()
+
+    const ok = validatePadSave({
+      content: '<p>Hello</p>',
+      markdown: 'Hello',
+      markdownMode: false,
+      font: 'georgia',
+      kind: 'pad',
+      sheet: null,
+      board: null,
+      slides: null,
+      pdf: null,
+      clientId: 'tab-1',
+    })
+    expect(ok.ok).toBe(true)
+    if (ok.ok) {
+      expect(ok.data.font).toBe('georgia')
+      expect(ok.data.clientId).toBe('tab-1')
+    }
+
+    const tooBig = validatePadSave({ content: 'x'.repeat(MAX_CONTENT + 1) })
+    expect(tooBig.ok).toBe(false)
   })
 })

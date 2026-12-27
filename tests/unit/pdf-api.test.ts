@@ -1,6 +1,5 @@
 // @vitest-environment node
-import { exportJWK, generateKeyPair, SignJWT } from 'jose'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   onRequestDelete,
   onRequestGet,
@@ -12,10 +11,8 @@ import {
   type R2Bucket,
   type R2Object,
   type R2ObjectBody,
+  type ServiceFetcher,
 } from '../../functions/api/pdf'
-
-const google = await generateKeyPair('RS256')
-const other = await generateKeyPair('RS256')
 
 function createMemoryR2(): R2Bucket {
   const map = new Map<string, { bytes: Uint8Array; obj: R2Object }>()
@@ -94,21 +91,7 @@ function createMemoryR2(): R2Bucket {
   }
 }
 
-beforeAll(async () => {
-  const jwk = { ...(await exportJWK(google.publicKey)), kid: 'k', alg: 'RS256' }
-  vi.stubGlobal('fetch', async () => Response.json({ keys: [jwk] }))
-})
-afterAll(() => vi.unstubAllGlobals())
-
-const makeToken = (aud = 'pad-note', key = google.privateKey) =>
-  new SignJWT({})
-    .setProtectedHeader({ alg: 'RS256', kid: 'k' })
-    .setSubject('alice')
-    .setAudience(aud)
-    .setIssuer(`https://securetoken.google.com/${aud}`)
-    .setIssuedAt()
-    .setExpirationTime('1h')
-    .sign(key)
+const VALID_GUEST = 'g_alice_12345678'
 
 describe('Cloudflare R2 PDF API', () => {
   it('sanitizes filenames and prevents path traversal', () => {
@@ -120,10 +103,8 @@ describe('Cloudflare R2 PDF API', () => {
     expect(resolvePadObjectKey('my-pad', 'pads/my-pad/sub/doc.pdf')).toBeNull()
   })
 
-  it('rejects unauthenticated requests, forged tokens, invalid pad IDs, and missing R2 binding', async () => {
+  it('rejects unauthenticated requests, invalid guest IDs, invalid pad IDs, and missing R2 binding', async () => {
     const bucket = createMemoryR2()
-    const valid = await makeToken()
-    const forged = await makeToken('pad-note', other.privateKey)
 
     expect(
       (await onRequestGet({ request: new Request('https://x/api/pdf?padId=my-pad&action=list'), env: { PDF_BUCKET: bucket } })).status,
@@ -132,7 +113,7 @@ describe('Cloudflare R2 PDF API', () => {
       (
         await onRequestGet({
           request: new Request('https://x/api/pdf?padId=my-pad&action=list', {
-            headers: { Authorization: `Bearer ${forged}` },
+            headers: { 'X-Guest-Id': 'bad' },
           }),
           env: { PDF_BUCKET: bucket },
         })
@@ -142,7 +123,7 @@ describe('Cloudflare R2 PDF API', () => {
       (
         await onRequestGet({
           request: new Request('https://x/api/pdf?padId=BAD&action=list', {
-            headers: { Authorization: `Bearer ${valid}` },
+            headers: { 'X-Guest-Id': VALID_GUEST },
           }),
           env: { PDF_BUCKET: bucket },
         })
@@ -152,7 +133,7 @@ describe('Cloudflare R2 PDF API', () => {
       (
         await onRequestGet({
           request: new Request('https://x/api/pdf?padId=my-pad&action=list', {
-            headers: { Authorization: `Bearer ${valid}` },
+            headers: { 'X-Guest-Id': VALID_GUEST },
           }),
           env: {},
         })
@@ -160,11 +141,26 @@ describe('Cloudflare R2 PDF API', () => {
     ).toBe(503)
   })
 
+  it('authenticates via Better Auth session through BACKEND service binding', async () => {
+    const bucket = createMemoryR2()
+    const backend: ServiceFetcher = {
+      async fetch() {
+        return Response.json({ signedIn: true, user: { id: 'user:alice' } })
+      },
+    }
+    const res = await onRequestGet({
+      request: new Request('https://x/api/pdf?padId=my-pad&action=list', {
+        headers: { Cookie: 'better-auth.session_token=abc' },
+      }),
+      env: { PDF_BUCKET: bucket, BACKEND: backend },
+    })
+    expect(res.status).toBe(200)
+  })
+
   it('uploads, deduplicates, downloads, stats, renames, lists, and deletes PDFs in R2', async () => {
     const bucket = createMemoryR2()
     const env = { PDF_BUCKET: bucket }
-    const token = await makeToken()
-    const auth = { Authorization: `Bearer ${token}` }
+    const auth = { 'X-Guest-Id': VALID_GUEST }
     const pdfBytes = new TextEncoder().encode('%PDF-1.7\nhello')
 
     // Upload first file
@@ -263,10 +259,11 @@ describe('Cloudflare R2 PDF API', () => {
     expect(delAgain.status).toBe(404)
   })
 
-  it('allows Authorization and Sentry trace headers on CORS preflight', () => {
+  it('allows X-Guest-Id, Authorization, and Sentry trace headers on CORS preflight', () => {
     const res = onRequestOptions()
     expect(res.status).toBe(204)
     const allowHeaders = res.headers.get('access-control-allow-headers') ?? ''
+    expect(allowHeaders).toContain('X-Guest-Id')
     expect(allowHeaders).toContain('Authorization')
     expect(allowHeaders).toContain('sentry-trace')
     expect(allowHeaders).toContain('baggage')
