@@ -467,7 +467,6 @@ export default function PhotoStudioApp() {
   return (
     <WorkspaceFrame
       title="Photo Studio"
-      subtitle="Raster canvas editor with brushes, shapes, text stamps, live filters, transforms, and PNG/JPEG export."
       actions={
         <>
           <StatusPill label={`${canvasSize.width} × ${canvasSize.height}px`} tone="info" />
@@ -501,7 +500,7 @@ export default function PhotoStudioApp() {
         {/* Left Tools Panel */}
         <div className="flex flex-col gap-4 rounded-xl border bg-card p-4">
           <div className="space-y-2">
-            <Label className="text-xs uppercase tracking-wider text-muted-foreground">Tools</Label>
+            <Label className="text-xs text-muted-foreground">Tools</Label>
             <div className="grid grid-cols-2 gap-1.5">
               {tools.map(({ id, label, icon: Icon }) => (
                 <Button
@@ -590,7 +589,7 @@ export default function PhotoStudioApp() {
           </div>
 
           <div className="space-y-2 border-t pt-3">
-            <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+            <Label className="text-xs text-muted-foreground">
               Transform
             </Label>
             <div className="grid grid-cols-3 gap-1.5">
@@ -610,7 +609,7 @@ export default function PhotoStudioApp() {
           </div>
 
           <div className="space-y-2 border-t pt-3">
-            <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+            <Label className="text-xs text-muted-foreground">
               Blank Canvas
             </Label>
             <div className="flex flex-wrap gap-1.5">

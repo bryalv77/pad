@@ -134,7 +134,7 @@ export const sessionToken = () => `r2:${getPadContext().padId}`;
 
 export async function currentUser() {
   const { padId } = getPadContext();
-  return { username: `R2 · ${padId}`, uuid: padId };
+  return { username: `R2, ${padId}`, uuid: padId };
 }
 
 export async function isSignedIn() {
@@ -294,7 +294,7 @@ export async function pickFile() {
         year: 'numeric',
       });
       for (const file of files) {
-        const meta = `${formatBytes(file.size || 0)} · ${file.modified ? dateFormat.format(new Date(file.modified)) : 'Just now'}`;
+        const meta = `${formatBytes(file.size || 0)}, ${file.modified ? dateFormat.format(new Date(file.modified)) : 'Just now'}`;
         list.append(
           el(
             'button',

@@ -324,7 +324,6 @@ export default function TasksApp() {
   return (
     <WorkspaceFrame
       title="Tasks"
-      subtitle="Smart views, priorities, due dates, and nested subtasks"
       actions={
         <Button variant="outline" size="sm" onClick={() => setProjectModalOpen(true)}>
           <FolderPlus className="size-4" />
@@ -348,7 +347,7 @@ export default function TasksApp() {
         {/* Sidebar */}
         <aside className="flex flex-col gap-4 rounded-xl border bg-card p-3">
           <div>
-            <p className="mb-2 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">
               Smart Views
             </p>
             <div className="space-y-1">
@@ -381,7 +380,7 @@ export default function TasksApp() {
 
           <div className="border-t pt-3">
             <div className="mb-2 flex items-center justify-between px-2">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Projects
               </p>
               <button

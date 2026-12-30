@@ -9,7 +9,6 @@ import {
   MessageSquare,
   Redo2,
   Search,
-  Sparkles,
   Timer,
   Undo2,
   X,
@@ -854,7 +853,7 @@ export function Whiteboard({ board, boardName = 'whiteboard', onChange }: Props)
             onClick={() => setSidePanel((p) => (p === 'facilitation' ? 'none' : 'facilitation'))}
             className={`flex h-7 items-center gap-1 rounded-md px-2 hover:bg-muted ${sidePanel === 'facilitation' ? 'bg-muted font-medium' : ''}`}
           >
-            <Sparkles className="size-3.5" /> Facilitate
+            <Timer className="size-3.5" /> Facilitate
           </button>
           <button
             type="button"

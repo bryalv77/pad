@@ -37,7 +37,6 @@ import {
   ShieldCheck,
   Sigma,
   SlidersHorizontal,
-  Sparkles,
   Strikethrough,
   Table as TableIcon,
   Type,
@@ -558,7 +557,7 @@ export function SlidesRibbon(props: Props) {
             <div className="mx-0.5 h-5 w-px bg-border" />
 
             <button type="button" onClick={() => props.onOpenModal('starter')} className="flex h-7 items-center gap-1 rounded-md px-2 hover:bg-muted">
-              <Sparkles className="size-3.5" /> Starter Decks
+              <LayoutTemplate className="size-3.5" /> Starter Decks
             </button>
             <button type="button" onClick={() => props.onOpenModal('outline')} className="flex h-7 items-center gap-1 rounded-md px-2 hover:bg-muted">
               <FilePlus2 className="size-3.5" /> Slides from Outline
@@ -852,7 +851,7 @@ export function SlidesRibbon(props: Props) {
               <Search className="size-3.5" /> Find & Replace
             </button>
             <span className="ml-auto text-[11px] text-muted-foreground">
-              {deck.slides.length} slide(s) · {deck.slides.reduce((acc, s) => acc + s.elements.length, 0)} objects
+              {deck.slides.length} slide(s), {deck.slides.reduce((acc, s) => acc + s.elements.length, 0)} objects
             </span>
           </>
         )}

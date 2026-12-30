@@ -333,7 +333,6 @@ export default function AccountingApp() {
   return (
     <WorkspaceFrame
       title="Accounting"
-      subtitle="Double-entry general ledger, trial balance, P&L, and balance sheet"
       actions={
         <>
           <Button type="button" variant="outline" size="sm" onClick={() => setAccOpen(true)}>
@@ -466,7 +465,7 @@ export default function AccountingApp() {
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                 <th className="px-4 py-3 font-medium">Code</th>
                 <th className="px-4 py-3 font-medium">Account</th>
                 <th className="px-4 py-3 font-medium">Type</th>
@@ -507,7 +506,7 @@ export default function AccountingApp() {
       {tab === 'income' && (
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-xl border bg-card p-5">
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Revenue</h2>
+            <h2 className="mb-3 text-sm font-semibold text-muted-foreground">Revenue</h2>
             <div className="flex flex-col gap-2">
               {ledger.revenues.map((r) => (
                 <div key={r.account.id} className="flex items-center justify-between text-sm">
@@ -528,7 +527,7 @@ export default function AccountingApp() {
           </div>
 
           <div className="rounded-xl border bg-card p-5">
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Expenses</h2>
+            <h2 className="mb-3 text-sm font-semibold text-muted-foreground">Expenses</h2>
             <div className="flex flex-col gap-2">
               {ledger.expenses.map((r) => (
                 <div key={r.account.id} className="flex items-center justify-between text-sm">
@@ -577,7 +576,7 @@ export default function AccountingApp() {
 
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="rounded-xl border bg-card p-5">
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Assets</h2>
+              <h2 className="mb-3 text-sm font-semibold text-muted-foreground">Assets</h2>
               <div className="flex flex-col gap-2">
                 {ledger.assets.map((r) => (
                   <div key={r.account.id} className="flex items-center justify-between text-sm">
@@ -597,7 +596,7 @@ export default function AccountingApp() {
 
             <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
               <div>
-                <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
                   Liabilities
                 </h2>
                 <div className="flex flex-col gap-2">
@@ -618,7 +617,7 @@ export default function AccountingApp() {
               </div>
 
               <div>
-                <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Equity</h2>
+                <h2 className="mb-3 text-sm font-semibold text-muted-foreground">Equity</h2>
                 <div className="flex flex-col gap-2">
                   {ledger.equity.map((r) => (
                     <div key={r.account.id} className="flex items-center justify-between text-sm">
@@ -648,7 +647,7 @@ export default function AccountingApp() {
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                 <th className="px-4 py-3 font-medium">Code</th>
                 <th className="px-4 py-3 font-medium">Account Name</th>
                 <th className="px-4 py-3 font-medium">Category</th>
@@ -730,7 +729,7 @@ export default function AccountingApp() {
                 >
                   {accounts.map((acc) => (
                     <option key={acc.id} value={acc.id}>
-                      {acc.code} · {acc.name}
+                      {acc.code}, {acc.name}
                     </option>
                   ))}
                 </select>

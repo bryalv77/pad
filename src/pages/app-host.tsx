@@ -1,11 +1,13 @@
 import * as Sentry from '@sentry/react'
-import { ArrowLeft, LayoutGrid, Loader2 } from 'lucide-react'
+import { ArrowLeft, LayoutGrid, Loader2, Lock } from 'lucide-react'
 import { Suspense, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { APP_REGISTRY } from '@/apps/registry'
+import { useAuth } from '@/components/auth/use-auth'
 import { Header } from '@/components/header'
 import { Button } from '@/components/ui/button'
-import { getSuiteApp } from '@/lib/everything-catalog'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { appRequiresAuth, getSuiteApp, type SuiteApp } from '@/lib/everything-catalog'
 
 function AppErrorFallback({ name }: { name: string }) {
   return (
@@ -21,17 +23,59 @@ function AppErrorFallback({ name }: { name: string }) {
   )
 }
 
+function SignInRequired({ app }: { app: SuiteApp }) {
+  const { openAuthDialog } = useAuth()
+  const Icon = app.icon
+
+  return (
+    <div className="flex min-h-svh flex-col bg-background">
+      <Header />
+      <main className="flex flex-1 items-center justify-center p-4">
+        <Card className="w-full max-w-md text-center">
+          <CardHeader className="items-center">
+            <span className={`mx-auto flex size-11 items-center justify-center rounded-lg border ${app.accent}`}>
+              <Icon className="size-5" />
+            </span>
+            <CardTitle className="flex items-center justify-center gap-2 text-xl">
+              <Lock className="size-4" aria-hidden="true" />
+              Sign in to use {app.name}
+            </CardTitle>
+            <CardDescription>
+              {app.name} requires an account. Sign in or create one to continue.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            <Button type="button" onClick={() => openAuthDialog('signin')}>
+              Sign in
+            </Button>
+            <Button type="button" variant="outline" onClick={() => openAuthDialog('signup')}>
+              Create account
+            </Button>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  )
+}
+
 export default function AppHostPage() {
   const { slug = '' } = useParams()
   const key = slug.toLowerCase()
   const app = getSuiteApp(key)
   const AppComponent = APP_REGISTRY[key]
+  const { user, loading, openAuthDialog } = useAuth()
+  const requiresAuth = app ? appRequiresAuth(app) : false
 
   useEffect(() => {
     if (app) {
-      document.title = `${app.name} · Pad`
+      document.title = `${app.name}, Pad`
     }
   }, [app])
+
+  useEffect(() => {
+    if (!requiresAuth || loading || user) return
+    openAuthDialog('signin')
+  }, [key, requiresAuth, loading, user, openAuthDialog])
 
   if (!app || !AppComponent) {
     return (
@@ -50,6 +94,21 @@ export default function AppHostPage() {
     )
   }
 
+  if (requiresAuth && loading) {
+    return (
+      <div className="flex min-h-svh flex-col">
+        <Header />
+        <main className="flex flex-1 items-center justify-center p-12 text-muted-foreground">
+          <Loader2 className="size-6 animate-spin" />
+        </main>
+      </div>
+    )
+  }
+
+  if (requiresAuth && !user) {
+    return <SignInRequired app={app} />
+  }
+
   const Icon = app.icon
 
   return (
@@ -60,7 +119,7 @@ export default function AppHostPage() {
             <Icon className="size-3.5" />
           </span>
           <span className="font-medium text-foreground">{app.name}</span>
-          <span className="hidden text-xs text-muted-foreground lg:inline">· {app.alternativeTo}</span>
+          <span className="hidden text-xs text-muted-foreground lg:inline">Instead of {app.alternativeTo}</span>
         </div>
         <Button render={<Link to="/apps" />} nativeButton={false} variant="ghost" size="sm" className="gap-1.5">
           <LayoutGrid className="size-3.5" />

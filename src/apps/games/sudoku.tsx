@@ -328,7 +328,6 @@ export default function SudokuApp() {
   return (
     <WorkspaceFrame
       title="Sudoku"
-      subtitle="Unique-solution 9×9 generator with 4 difficulties, deterministic Daily puzzle, pencil notes & hints."
       actions={
         <>
           <div className="flex flex-wrap rounded-md border p-0.5">

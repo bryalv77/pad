@@ -47,7 +47,7 @@ function BarChartSvg({ data }: { data: ChartDataset }) {
                   rx="2"
                   fill={SERIES_COLORS[si % SERIES_COLORS.length]}
                 >
-                  <title>{`${label} · ${s.name}: ${s.values[gi]}`}</title>
+                  <title>{`${label}, ${s.name}: ${s.values[gi]}`}</title>
                 </rect>
               )
             })}
@@ -104,7 +104,7 @@ function LineChartSvg({ data }: { data: ChartDataset }) {
             <polyline fill="none" stroke={color} strokeWidth="2" points={points} />
             {s.values.map((v, i) => (
               <circle key={i} cx={xAt(i)} cy={yAt(v)} r="3" fill={color}>
-                <title>{`${data.labels[i]} · ${s.name}: ${v}`}</title>
+                <title>{`${data.labels[i]}, ${s.name}: ${v}`}</title>
               </circle>
             ))}
           </g>

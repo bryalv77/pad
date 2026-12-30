@@ -109,6 +109,7 @@ const configChecks = [
   ['nosniff enabled', 'X-Content-Type-Options: nosniff'],
   ['HSTS enabled', 'Strict-Transport-Security'],
   ['immutable asset caching', 'immutable'],
+  ['camera and microphone allowed for self', 'Permissions-Policy: camera=(self), microphone=(self)'],
 ]
 for (const [label, needle] of configChecks) {
   record(label, contains(headersCfg, needle))
@@ -187,6 +188,13 @@ if (site) {
     record('CSP present', Boolean(home.headers.get('content-security-policy')))
     record('HSTS present', Boolean(home.headers.get('strict-transport-security')))
     record('X-Frame-Options', Boolean(home.headers.get('x-frame-options')))
+    const appHeaders = await fetch(`${site}/app/meetings`)
+    const policy = appHeaders.headers.get('permissions-policy') ?? ''
+    record(
+      'live Permissions-Policy allows camera and microphone',
+      policy.includes('camera=(self)') && policy.includes('microphone=(self)') && !policy.includes('camera=()') && !policy.includes('microphone=()'),
+      policy || 'missing',
+    )
   } catch (e) {
     record('live site reachable', false, e instanceof Error ? e.message : String(e))
   }

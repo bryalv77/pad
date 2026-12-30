@@ -19,7 +19,7 @@ Copy `.env.example` to `.env` and fill in `VITE_TURNSTILE_SITE_KEY`.
 - **Sheets** — choose *Pad* or *Sheet* when creating, or toggle **Sheet** in the editor later. Supports `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, arithmetic (`+ - * /`), cell references and ranges (`A1:B5`), charts, multi-tab sheets, and live sync.
 - **Whiteboard & Slides** — interactive canvas and slide deck modes with real-time Durable Object WebSocket sync.
 - **PDF** — full PDF workspace (editing, annotations, forms, signatures & certificates, OCR, redaction, organize/split/combine/compare, Word/Excel/PowerPoint/HTML/image export, compression, flatten, password protection, accessibility & PDF/A) backed by **Cloudflare R2** (`PDF_BUCKET` → `pad-files`) via `functions/api/pdf.ts`.
-- **Workspace Suite (46 native React + TypeScript apps)** — built natively in `src/apps/` with Tailwind CSS v4, shadcn/ui, Lucide icons, lazy code-splitting, local-first persistence, and optional cloud sync via our Hono + Better Auth + NeonDB backend.
+- **Workspace Suite (47 native React + TypeScript apps)** — built natively in `src/apps/` with Tailwind CSS v4, shadcn/ui, Lucide icons, lazy code-splitting, local-first persistence, and optional cloud sync via our Hono + Better Auth + NeonDB backend. Collaboration, Productivity, Finance and Business apps require a signed-in account; the remaining categories stay available in guest mode.
 
 ## Backend (`pad-api` Worker: Hono + Durable Objects + Better Auth + NeonDB + R2)
 

@@ -1,22 +1,36 @@
-import { Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Lock, Search } from 'lucide-react'
+import { useMemo } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
   APP_CATEGORIES,
   EVERYTHING_APPS,
+  appRequiresAuth,
   type AppCategoryId,
   type EverythingApp,
 } from '@/lib/everything-catalog'
 
-interface Props {
-  compact?: boolean
-}
-
-export function AppHub({ compact = false }: Props) {
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState<AppCategoryId | 'all'>('all')
+export function AppHub() {
+  const [params, setParams] = useSearchParams()
+  const query = params.get('q') ?? ''
+  const rawCategory = params.get('category')
+  const category: AppCategoryId | 'all' =
+    APP_CATEGORIES.some((c) => c.id === rawCategory) ? (rawCategory as AppCategoryId) : 'all'
+  const setQuery = (q: string) =>
+    setParams((prev) => {
+      const next = new URLSearchParams(prev)
+      if (q) next.set('q', q)
+      else next.delete('q')
+      return next
+    }, { replace: true })
+  const setCategory = (c: AppCategoryId | 'all') =>
+    setParams((prev) => {
+      const next = new URLSearchParams(prev)
+      if (c === 'all') next.delete('category')
+      else next.set('category', c)
+      return next
+    })
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -48,12 +62,9 @@ export function AppHub({ compact = false }: Props) {
     <section aria-labelledby="apps-hub-heading" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 id="apps-hub-heading" className={compact ? 'text-lg font-semibold tracking-tight' : 'text-2xl font-semibold tracking-tight'}>
+          <h2 id="apps-hub-heading" className="text-2xl font-semibold tracking-tight">
             Workspace Apps ({EVERYTHING_APPS.length})
           </h2>
-          <p className="text-sm text-muted-foreground">
-            Open-source suite running directly in your browser with cloud sync via Better Auth, NeonDB &amp; Cloudflare R2.
-          </p>
         </div>
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -61,7 +72,7 @@ export function AppHub({ compact = false }: Props) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 46 apps (e.g. Figma, Slack, CAD)..."
+            placeholder={`Search ${EVERYTHING_APPS.length} apps (e.g. Figma, Slack, CAD)...`}
             aria-label="Search workspace apps"
             className="pl-9"
           />
@@ -121,8 +132,16 @@ export function AppHub({ compact = false }: Props) {
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate font-medium text-foreground group-hover:text-primary">
-                            {app.name}
+                          <span className="flex min-w-0 items-center gap-1.5">
+                            <span className="truncate font-medium text-foreground group-hover:text-primary">
+                              {app.name}
+                            </span>
+                            {appRequiresAuth(app) && (
+                              <span title="Sign in required" className="shrink-0 text-muted-foreground">
+                                <Lock className="size-3" aria-hidden="true" />
+                                <span className="sr-only">Sign in required</span>
+                              </span>
+                            )}
                           </span>
                         </div>
                         <p className="truncate text-xs text-muted-foreground">{app.alternativeTo}</p>

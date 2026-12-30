@@ -241,7 +241,7 @@ async function generateAuditCertificatePdf(
     font: bold,
     color: rgb(1, 1, 1),
   })
-  page.drawText('Pad Signatures · Electronic Signature Audit Trail', {
+  page.drawText('Pad Signatures, Electronic Signature Audit Trail', {
     x: 48,
     y: 726,
     size: 10,
@@ -598,7 +598,7 @@ export default function SignaturesApp() {
         font,
         color: rgb(0.15, 0.2, 0.3),
       })
-      page.drawText(`Date: ${stampDate} · Pad Signatures`, {
+      page.drawText(`Date: ${stampDate}, Pad Signatures`, {
         x: originX,
         y: originY + 1,
         size: 6.5,
@@ -735,7 +735,6 @@ export default function SignaturesApp() {
   return (
     <WorkspaceFrame
       title="Signatures"
-      subtitle="Track envelopes, capture drawn or cursive signatures, and stamp real PDFs with SHA-256 audit certificates"
       actions={
         <>
           <input
@@ -788,7 +787,7 @@ export default function SignaturesApp() {
                         {pdfFileName}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {pdfPageCount} page{pdfPageCount === 1 ? '' : 's'} ·{' '}
+                        {pdfPageCount} page{pdfPageCount === 1 ? '' : 's'}, {' '}
                         {(pdfBytes.byteLength / 1024).toFixed(1)} KB ready to sign
                       </p>
                     </>
@@ -1006,7 +1005,7 @@ export default function SignaturesApp() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <ShieldCheck className="size-4 text-emerald-600" />
-                  Client-side PDF stamping via pdf-lib · SHA-256 verified
+                  Client-side PDF stamping via pdf-lib, SHA-256 verified
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   {lastSignedPdf && (
@@ -1074,7 +1073,7 @@ export default function SignaturesApp() {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{env.title}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {env.fileName} · To: {env.recipientName || env.recipientEmail || 'Self'}
+                        {env.fileName}, To: {env.recipientName || env.recipientEmail || 'Self'}
                       </p>
                     </div>
                     <StatusPill label={env.status} tone={STATUS_TONE[env.status]} />

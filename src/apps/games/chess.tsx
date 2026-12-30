@@ -689,7 +689,6 @@ export default function ChessApp() {
   return (
     <WorkspaceFrame
       title="Chess"
-      subtitle="Full FIDE rules (castling, en passant, pins, promotion, checkmate) with minimax AI or Pass & Play."
       actions={
         <>
           <div className="flex rounded-md border p-0.5">

@@ -12,6 +12,16 @@ export const onRequest = [
   Sentry.sentryPagesPlugin<Env>((context) => ({
     dsn: context.env.SENTRY_DSN || DEFAULT_DSN,
     environment: context.env.SENTRY_ENVIRONMENT || 'production',
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      genAI: { inputs: false, outputs: false },
+      databaseQueryData: false,
+    },
+    initialScope: { tags: { service: 'pad-functions' } },
     // Lower to e.g. 0.1–0.2 once production traffic grows.
     tracesSampleRate: 1.0,
     integrations: [Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] })],

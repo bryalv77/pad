@@ -934,7 +934,7 @@ export function createEditor({
                 key,
                 {
                   filename: a.file.filename,
-                  description: a.file.description ? `${where} · ${a.file.description}` : where,
+                  description: a.file.description ? `${where}, ${a.file.description}` : where,
                 },
               ]);
             }
@@ -2836,7 +2836,7 @@ export function createEditor({
     const pendingText =
       pendingTextEdit() || pendingNoteEdit() || pageForms.draft.dirty || pageImages.dirty;
     const unsaved = session.dirty || pendingText || protectionDirty;
-    const title = `${unsaved ? '* ' : ''}${shownTitle || name} · PDF Editor`;
+    const title = `${unsaved ? '* ' : ''}${shownTitle || name}, PDF Editor`;
     if (document.title !== title) document.title = title;
     // The desktop window shows the file, marked while it has unsaved changes, as its neighbours do.
     P.setWindowTitle(`${unsaved ? '● ' : ''}${name}`);
@@ -4582,7 +4582,7 @@ export function createEditor({
       date?.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }),
     ]
       .filter(Boolean)
-      .join(' · ');
+      .join(', ');
     const words = entry.text.trim();
     properties.show(
       'highlight',
@@ -7203,7 +7203,7 @@ export function createEditor({
     });
     const meta =
       entry && (entry.author || when)
-        ? el('p', { class: 'note-meta muted' }, [entry.author, when].filter(Boolean).join(' · '))
+        ? el('p', { class: 'note-meta muted' }, [entry.author, when].filter(Boolean).join(', '))
         : null;
     const error = el('p', { class: 'text-edit-error', role: 'alert', hidden: true });
     // The note's replies and review status, as every other comment shows them.
@@ -11769,7 +11769,7 @@ export function createEditor({
             el(
               'span',
               { class: 'reply-meta muted' },
-              [item.author, when(item.modified)].filter(Boolean).join(' · '),
+              [item.author, when(item.modified)].filter(Boolean).join(', '),
             ),
             // A reply sent by mistake, or no longer wanted, can be taken back as in other
             // PDF editors; replies to it go with it. Named with its first words too: one
@@ -12081,7 +12081,7 @@ export function createEditor({
       el(
         'p',
         { class: 'muted annotation-meta' },
-        [entry.author, when(entry.modified)].filter(Boolean).join(' · ') || entry.kind,
+        [entry.author, when(entry.modified)].filter(Boolean).join(', ') || entry.kind,
       ),
       text,
       // A paperclip's file is saved from the paperclip itself, as well as from Attachments.
@@ -14073,7 +14073,7 @@ export function createEditor({
           value: key,
           checked: key === 'balanced',
         }),
-        el('span', {}, level.label, ' ', el('span', { class: 'muted' }, `· ${level.hint}`)),
+        el('span', {}, level.label, ' ', el('span', { class: 'muted' }, `, ${level.hint}`)),
       ),
     );
     const list = el(

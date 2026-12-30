@@ -19,7 +19,6 @@ import {
   Printer,
   RotateCcw,
   Search,
-  Sparkles,
   Trash2,
   Upload,
   Vote,
@@ -146,7 +145,7 @@ export function FindPanel({
               onClick={() => onFocusItem(it)}
               className="flex w-full flex-col gap-0.5 px-3 py-2 text-left hover:bg-muted/70"
             >
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{it.type}</span>
+              <span className="text-[10px] font-semibold text-muted-foreground">{it.type}</span>
               <span className="line-clamp-2 text-xs">{it.text || it.url || 'Table / Object'}</span>
             </button>
           ))
@@ -216,7 +215,7 @@ export function FramesPanel({
                   {idx + 1}. {frame.text || `Frame ${idx + 1}`}
                 </div>
                 <div className="text-[10px] text-muted-foreground">
-                  {childCount(frame.id)} items {frame.agendaMinutes ? `· ${frame.agendaMinutes}m` : ''} {frame.staged ? '· Staged' : ''}
+                  {childCount(frame.id)} items {frame.agendaMinutes ? `, ${frame.agendaMinutes}m` : ''} {frame.staged ? ', Staged' : ''}
                 </div>
               </button>
               <button
@@ -392,7 +391,7 @@ export function TasksPanel({
                 >
                   <span className="line-clamp-1 text-xs font-medium">{t.text || 'Untitled task'}</span>
                   <span className="text-[10px] text-muted-foreground">
-                    {t.task?.status.replace('_', ' ')} {t.task?.assignee ? `· ${t.task.assignee}` : ''} {t.task?.dueDate ? `· Due ${t.task.dueDate}` : ''}
+                    {t.task?.status.replace('_', ' ')} {t.task?.assignee ? `, ${t.task.assignee}` : ''} {t.task?.dueDate ? `, Due ${t.task.dueDate}` : ''}
                   </span>
                 </button>
               ))
@@ -639,7 +638,7 @@ export function FacilitationPanel({
     <aside aria-label="Workshop facilitation" className="flex w-80 shrink-0 flex-col border-l bg-card">
       <div className="flex items-center justify-between border-b px-3 py-2">
         <span className="flex items-center gap-1.5 text-xs font-semibold">
-          <Sparkles className="size-3.5" /> Facilitation
+          <Clock className="size-3.5" /> Facilitation
         </span>
         <button type="button" aria-label="Close panel" onClick={onClose} className="rounded p-1 hover:bg-muted">
           <X className="size-3.5" />
@@ -981,7 +980,7 @@ export function LibraryModal({
                   }}
                   className="flex flex-col items-start rounded-xl border p-3 text-left transition-colors hover:border-primary hover:bg-muted/40"
                 >
-                  <span className="mb-1 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase text-muted-foreground">
+                  <span className="mb-1 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
                     {tpl.category}
                   </span>
                   <span className="text-sm font-semibold">{tpl.name}</span>
@@ -1004,7 +1003,7 @@ export function LibraryModal({
                 }}
                 className="flex flex-col items-start rounded-xl border p-3.5 text-left hover:border-primary hover:bg-muted/40"
               >
-                <span className="text-[10px] font-semibold uppercase text-muted-foreground">{comp.category}</span>
+                <span className="text-[10px] font-semibold text-muted-foreground">{comp.category}</span>
                 <span className="mt-0.5 text-sm font-semibold">{comp.name}</span>
               </button>
             ))}
@@ -1239,7 +1238,7 @@ export function ExportAndHistoryModal({
                     <div>
                       <div className="font-medium">{cp.name}</div>
                       <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                        <Clock className="size-3" /> {new Date(cp.savedAt).toLocaleString()} · {cp.board.items.length} items
+                        <Clock className="size-3" /> {new Date(cp.savedAt).toLocaleString()}, {cp.board.items.length} items
                       </div>
                     </div>
                     <div className="flex gap-1">

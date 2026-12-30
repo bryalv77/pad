@@ -1,4 +1,4 @@
-import { Calculator, Download, PieChart, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { Calculator, Download, PieChart, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { MetricTile, ModalSheet, StatusPill, WorkspaceFrame } from '@/apps/_shared/app-shell'
@@ -281,7 +281,6 @@ export default function CapTableApp() {
   return (
     <WorkspaceFrame
       title="Cap Table"
-      subtitle="Track equity ownership, share classes, and model funding round dilution"
       actions={
         <>
           <Button type="button" variant="outline" size="sm" onClick={exportCsv}>
@@ -378,7 +377,7 @@ export default function CapTableApp() {
           <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+                <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                   <th className="px-4 py-3 font-medium">Stakeholder</th>
                   <th className="px-4 py-3 font-medium">Share Class</th>
                   <th className="px-4 py-3 text-right font-medium">Shares</th>
@@ -403,7 +402,7 @@ export default function CapTableApp() {
                           {h.name}
                         </button>
                         <p className="text-xs text-muted-foreground">
-                          {h.role} · Granted {h.grantDate}
+                          {h.role}, Granted {h.grantDate}
                         </p>
                       </td>
                       <td className="px-4 py-3">
@@ -509,12 +508,12 @@ export default function CapTableApp() {
                 </p>
               </div>
               <Button type="button" size="sm" onClick={commitSimulatedRound}>
-                <Sparkles className="size-3.5" /> Apply Round to Cap Table
+                <Calculator className="size-3.5" /> Apply Round to Cap Table
               </Button>
             </div>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+                <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                   <th className="px-4 py-2.5 font-medium">Stakeholder</th>
                   <th className="px-4 py-2.5 text-right font-medium">Pre-Round %</th>
                   <th className="px-4 py-2.5 text-right font-medium">Post-Round %</th>

@@ -42,9 +42,7 @@ interface SavedCut {
   rate: number
 }
 
-interface CaptureVideoElement extends HTMLVideoElement {
-  captureStream?: () => MediaStream
-}
+type CaptureVideoElement = HTMLVideoElement
 
 const FILTER_MAP: Record<FilterPreset, { label: string; css: string }> = {
   none: { label: 'None', css: 'none' },
@@ -348,7 +346,6 @@ export default function VideoStudioApp() {
   return (
     <WorkspaceFrame
       title="Video Studio"
-      subtitle="Trim clips, add live captions & color grades, adjust playback speed, save cuts, and export WebM."
       actions={
         <>
           <StatusPill label={`${cuts.length} saved cuts`} tone="info" />
@@ -560,7 +557,7 @@ export default function VideoStudioApp() {
             {/* Media Bin */}
             {clips.length > 0 && (
               <div className="space-y-1.5 border-t pt-3">
-                <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+                <Label className="text-xs text-muted-foreground">
                   Imported Clips ({clips.length})
                 </Label>
                 <div className="flex flex-wrap gap-1.5">
@@ -587,7 +584,7 @@ export default function VideoStudioApp() {
         {/* Right: Grading, Captions & Cut List */}
         <div className="flex flex-col gap-4 rounded-xl border bg-card p-4">
           <div className="space-y-2">
-            <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+            <Label className="text-xs text-muted-foreground">
               Color Filter Preset
             </Label>
             <div className="grid grid-cols-3 gap-1.5">
@@ -605,7 +602,7 @@ export default function VideoStudioApp() {
           </div>
 
           <div className="space-y-2 border-t pt-3">
-            <Label htmlFor="video-caption" className="text-xs uppercase tracking-wider text-muted-foreground">
+            <Label htmlFor="video-caption" className="text-xs text-muted-foreground">
               Caption Overlay
             </Label>
             <Input
@@ -630,7 +627,7 @@ export default function VideoStudioApp() {
           </div>
 
           <div className="space-y-2 border-t pt-3">
-            <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+            <Label className="text-xs text-muted-foreground">
               Save Clip Cut
             </Label>
             <div className="flex gap-1.5">
@@ -648,7 +645,7 @@ export default function VideoStudioApp() {
 
           <div className="flex flex-1 flex-col gap-2 border-t pt-3">
             <div className="flex items-center justify-between">
-              <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+              <Label className="text-xs text-muted-foreground">
                 Clip Cut List
               </Label>
               <Scissors className="size-3.5 text-muted-foreground" />
@@ -666,7 +663,7 @@ export default function VideoStudioApp() {
                   >
                     <p className="truncate font-medium">{cut.name}</p>
                     <p className="truncate font-mono text-[11px] text-muted-foreground">
-                      {formatTime(cut.inTime)} – {formatTime(cut.outTime)} · {cut.rate}x · {cut.filter}
+                      {formatTime(cut.inTime)} – {formatTime(cut.outTime)}, {cut.rate}x, {cut.filter}
                     </p>
                   </button>
                   <Button

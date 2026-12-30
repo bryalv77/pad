@@ -298,7 +298,6 @@ export default function HiringApp() {
   return (
     <WorkspaceFrame
       title="Hiring ATS"
-      subtitle="Manage open job requisitions, candidate scorecards, and interview pipeline"
       actions={
         <>
           <div className="flex rounded-md border p-0.5">
@@ -337,7 +336,7 @@ export default function HiringApp() {
         <MetricTile
           label="Active Pipeline"
           value={metrics.active}
-          sub={`${reqs.length} open reqs · ${metrics.openSeats} seats`}
+          sub={`${reqs.length} open reqs, ${metrics.openSeats} seats`}
         />
         <MetricTile label="Interview / Offer" value={metrics.interviewOrOffer} tone="warning" />
         <MetricTile label="Hired" value={metrics.hired} tone="positive" />
@@ -454,7 +453,7 @@ export default function HiringApp() {
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                 <th className="px-4 py-3 font-medium">Candidate</th>
                 <th className="px-4 py-3 font-medium">Requisition</th>
                 <th className="px-4 py-3 font-medium">Stage</th>

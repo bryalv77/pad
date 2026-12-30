@@ -1,4 +1,4 @@
-import { CalendarDays, Download, Plus, RotateCcw, Sparkles, Trash2, Users } from 'lucide-react'
+import { CalendarDays, Download, Plus, RotateCcw, Zap, Trash2, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { MetricTile, ModalSheet, StatusPill, WorkspaceFrame } from '@/apps/_shared/app-shell'
@@ -255,11 +255,10 @@ export default function ShiftsApp() {
   return (
     <WorkspaceFrame
       title="Shifts & Roster"
-      subtitle="Click any day cell to cycle shifts (Off → Morning → Evening → Night). Overtime (>40h) calculated at 1.5×."
       actions={
         <>
           <Button type="button" variant="outline" size="sm" onClick={autoFillBalanced} className="gap-1.5">
-            <Sparkles className="size-3.5" /> Auto-Fill
+            <Zap className="size-3.5" /> Auto-Fill
           </Button>
           <Button type="button" variant="outline" size="sm" onClick={clearSchedule} className="gap-1.5">
             <RotateCcw className="size-3.5" /> Clear Week
@@ -319,7 +318,7 @@ export default function ShiftsApp() {
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full min-w-[820px] border-collapse text-sm">
           <thead>
-            <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+            <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
               <th className="w-52 px-4 py-3 font-medium">Staff Member</th>
               {DAYS.map((day) => (
                 <th key={day} className="px-2 py-3 text-center font-medium">
@@ -356,7 +355,7 @@ export default function ShiftsApp() {
                         {member.name}
                       </button>
                       <div className="text-xs text-muted-foreground">
-                        {member.role} · {formatMoney(member.hourlyRate)}/hr
+                        {member.role}, {formatMoney(member.hourlyRate)}/hr
                       </div>
                     </td>
                     {DAYS.map((day) => {

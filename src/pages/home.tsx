@@ -1,8 +1,7 @@
 import * as Sentry from '@sentry/react'
-import { FileSpreadsheet, FileText, FileType, Loader2, PenTool, Presentation } from 'lucide-react'
+import { FileSpreadsheet, FileText, Loader2, PenTool, Presentation } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AppHub } from '@/components/apps/app-hub'
 import { Header } from '@/components/header'
 import { Turnstile } from '@/components/turnstile'
 import { Button } from '@/components/ui/button'
@@ -73,8 +72,8 @@ export default function Home() {
   return (
     <div className="flex min-h-svh flex-col">
       <Header />
-      <main className="flex flex-1 flex-col items-center gap-12 px-4 py-10">
-        <Card className="w-full max-w-lg">
+      <main className="flex flex-1 items-center justify-center p-4">
+        <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle className="text-xl">Create a pad</CardTitle>
             <CardDescription>
@@ -103,7 +102,7 @@ export default function Home() {
               </div>
               <div className="flex flex-col gap-2">
                 <Label>What are you making?</Label>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <Button
                     type="button"
                     variant={kind === 'pad' ? 'default' : 'outline'}
@@ -139,15 +138,6 @@ export default function Home() {
                     className="gap-1.5"
                   >
                     <Presentation className="size-3.5" /> Slides
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={kind === 'pdf' ? 'default' : 'outline'}
-                    aria-pressed={kind === 'pdf'}
-                    onClick={() => setKind('pdf')}
-                    className="col-span-2 gap-1.5 sm:col-span-1"
-                  >
-                    <FileType className="size-3.5" /> PDF
                   </Button>
                 </div>
               </div>
@@ -187,7 +177,6 @@ export default function Home() {
             </form>
           </CardContent>
         </Card>
-        <AppHub compact />
       </main>
     </div>
   )

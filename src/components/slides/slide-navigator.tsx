@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Copy, EyeOff, FolderPlus, MessageSquare, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronRight, Copy, EyeOff, FolderPlus, MessageSquare, Plus, Play, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { SlideStage } from '@/components/slides/slide-stage'
 import { SLIDE_DIMENSIONS, type SlideLayoutId, type SlidesData } from '@/lib/slides/types'
@@ -141,7 +141,7 @@ export function SlideNavigator({
                     <span>{idx + 1}</span>
                     {hasTransition && (
                       <span title={`Transition: ${slide.transition?.type}`}>
-                        <Sparkles className="size-2.5 text-amber-500" />
+                        <Play className="size-2.5 text-amber-500" />
                       </span>
                     )}
                     {commentCount > 0 && (

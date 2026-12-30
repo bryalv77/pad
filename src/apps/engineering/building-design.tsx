@@ -354,7 +354,7 @@ function buildPlanSvgExport(doc: BuildingDoc, floorAreaSqM: number): string {
     wallMarkup,
     openingMarkup,
     blockMarkup,
-    `  <text x="18" y="${height - 18}" fill="#cbd5e1" font-family="monospace" font-size="12">BIM Floor Plan · ${floorLabel} · Area ${floorAreaSqM.toFixed(1)} m² (${Math.round(floorAreaSqM * SQFT_PER_SQM)} sq ft)</text>`,
+    `  <text x="18" y="${height - 18}" fill="#cbd5e1" font-family="monospace" font-size="12">BIM Floor Plan, ${floorLabel}, Area ${floorAreaSqM.toFixed(1)} m² (${Math.round(floorAreaSqM * SQFT_PER_SQM)} sq ft)</text>`,
     '</svg>',
   ].join('\n')
 }
@@ -769,7 +769,6 @@ export default function BuildingDesignApp() {
   return (
     <WorkspaceFrame
       title="Building Design BIM Studio"
-      subtitle="Multi-floor architectural drafting with live wall dimensions, floor area KPIs, and 2D/Isometric 3D views"
       actions={
         <>
           <StatusPill
@@ -1198,7 +1197,7 @@ export default function BuildingDesignApp() {
                   />
                 ))}
                 <text x={18} y={490} fill="#94a3b8" fontFamily="ui-monospace, monospace" fontSize={11}>
-                  Isometric BIM Model · {doc.activeFloor === 'ground' ? 'Ground Floor' : 'Level 2'} ·{' '}
+                  Isometric BIM Model, {doc.activeFloor === 'ground' ? 'Ground Floor' : 'Level 2'}, {' '}
                   {metrics.activeArea.toFixed(1)} m²
                 </text>
               </svg>

@@ -109,7 +109,7 @@ function buildInitialEvents(): CalendarEvent[] {
       startTime: '10:00',
       endTime: '11:00',
       color: 'blue',
-      location: 'Pad Meetings · pad-weekly-sync',
+      location: 'Pad Meetings, pad-weekly-sync',
       description: 'Walk through collaboration suite UI polish and launch milestones.',
     },
     {
@@ -395,7 +395,6 @@ export default function CalendarApp() {
   return (
     <WorkspaceFrame
       title="Calendar"
-      subtitle="Month, Week, and Agenda scheduling with standard iCalendar (.ics) export"
       actions={
         <>
           <Button variant="outline" size="sm" onClick={handleExportAllIcs}>

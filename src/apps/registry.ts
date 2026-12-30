@@ -4,6 +4,7 @@ type LazyApp = LazyExoticComponent<ComponentType>
 
 export const APP_REGISTRY: Readonly<Record<string, LazyApp>> = {
   // Office & Productivity
+  pdf: lazy(() => import('@/apps/productivity/pdf')),
   notes: lazy(() => import('@/apps/productivity/notes')),
   records: lazy(() => import('@/apps/productivity/records')),
   tasks: lazy(() => import('@/apps/productivity/tasks')),

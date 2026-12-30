@@ -73,16 +73,13 @@ export function AuthDialog() {
         </Button>
         <CardHeader>
           <CardTitle>{isSignUp ? 'Create your account' : 'Sign in to Pad Suite'}</CardTitle>
-          <CardDescription>
-            Sync your files and workspace state across devices with Better Auth &amp; Neon PostgreSQL.
-          </CardDescription>
+          <CardDescription>Sync your files and workspace across devices.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {!authAvailable && (
             <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-muted-foreground">
-              Cloud accounts require deploying the Hono Worker (<code>backend/</code>) with{' '}
-              <code>DATABASE_URL</code> and <code>BETTER_AUTH_SECRET</code>. You can continue using all
-              apps immediately in guest mode (saved locally in your browser).
+              Cloud accounts are not available on this deployment. Guest mode still works for apps
+              that do not need an account.
             </div>
           )}
 

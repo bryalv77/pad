@@ -84,7 +84,6 @@ function weightedValue(row: WorkspaceRow): number {
 const CRM_CONFIG: DataWorkspaceConfig = {
   slug: 'business-crm',
   title: 'CRM Pipeline',
-  subtitle: 'Track deals across stages with weighted revenue forecasting',
   entityLabel: 'Deal',
   statusField: 'stage',
   statusOptions: STAGES,
@@ -149,7 +148,7 @@ const CRM_CONFIG: DataWorkspaceConfig = {
       sub: (rows) => {
         const won = rows.filter((r) => r.stage === 'Won').length
         const lost = rows.filter((r) => r.stage === 'Lost').length
-        return `${won} won · ${lost} lost`
+        return `${won} won, ${lost} lost`
       },
     },
   ],

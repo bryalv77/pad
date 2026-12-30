@@ -294,7 +294,6 @@ export default function SurveyApp() {
   return (
     <WorkspaceFrame
       title="Surveys"
-      subtitle="Build custom forms, collect live responses, and analyze results"
       actions={
         <>
           <div className="inline-flex rounded-lg border bg-card p-0.5">

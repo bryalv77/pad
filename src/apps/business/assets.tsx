@@ -83,7 +83,6 @@ const INITIAL_ASSETS: WorkspaceRow[] = [
 const ASSETS_CONFIG: DataWorkspaceConfig = {
   slug: 'business-assets',
   title: 'Assets Registry',
-  subtitle: 'Track company laptops, monitors, tools, serials, warranties, and book value',
   entityLabel: 'Asset',
   statusField: 'status',
   statusOptions: ASSET_STATUSES,

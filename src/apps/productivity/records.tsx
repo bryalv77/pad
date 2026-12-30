@@ -479,7 +479,6 @@ export default function RecordsApp() {
   return (
     <WorkspaceFrame
       title="Records"
-      subtitle="Multi-table relational workspace with Grid, Kanban, and Gallery views"
       actions={
         <>
           <Button variant="outline" size="sm" onClick={() => setColModalOpen(true)}>

@@ -77,7 +77,7 @@ export function createSignaturesPanel({ onGoTo, onValidate }) {
 
   function details(report) {
     const rows = [
-      ['Signed by', [report.signer?.name, report.signer?.email].filter(Boolean).join(' · ')],
+      ['Signed by', [report.signer?.name, report.signer?.email].filter(Boolean).join(', ')],
       ['Organization', report.signer?.organization],
       ['Time', when(report.signingTime)],
       ['Reason', report.reason],

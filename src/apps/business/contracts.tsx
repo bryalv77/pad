@@ -128,7 +128,6 @@ export default function ContractsApp() {
     () => ({
       slug: 'business-contracts',
       title: 'Contracts',
-      subtitle: 'Central contract repository, renewal watch, and reusable clause library',
       entityLabel: 'Contract',
       statusField: 'status',
       statusOptions: CONTRACT_STATUSES,

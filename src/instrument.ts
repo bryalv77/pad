@@ -13,6 +13,16 @@ const DEFAULT_DSN =
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN || DEFAULT_DSN,
   environment: import.meta.env.MODE,
+  dataCollection: {
+    userInfo: false,
+    cookies: false,
+    httpHeaders: false,
+    httpBodies: [],
+    urlQueryParams: false,
+    genAI: { inputs: false, outputs: false },
+    databaseQueryData: false,
+  },
+  initialScope: { tags: { service: 'pad' } },
   integrations: [
     Sentry.reactRouterBrowserTracingIntegration({
       useEffect,

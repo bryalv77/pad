@@ -1,4 +1,4 @@
-import { EyeOff, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { EyeOff, Plus, Play, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { SlideStage } from '@/components/slides/slide-stage'
 import { SLIDE_DIMENSIONS, SLIDE_FONTS, type SlideFontFamily, type SlideMasterConfig, type SlidesData } from '@/lib/slides/types'
@@ -124,7 +124,7 @@ export function SlideSorterView({
           return (
             <div key={slide.id} className="contents">
               {section && (
-                <div className="w-full border-b pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <div className="w-full border-b pb-1 text-xs font-semibold text-muted-foreground">
                   {section.name}
                 </div>
               )}
@@ -158,7 +158,7 @@ export function SlideSorterView({
                     <span>{idx + 1}</span>
                     {slide.transition && slide.transition.type !== 'none' && (
                       <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1 text-[10px] text-amber-600 dark:text-amber-400">
-                        <Sparkles className="size-2.5" /> {slide.transition.type}
+                        <Play className="size-2.5" /> {slide.transition.type}
                       </span>
                     )}
                     {slide.hidden && <EyeOff className="size-3" />}
@@ -335,7 +335,7 @@ export function SlideMasterView({
               <input
                 value={deck.master.footerText ?? ''}
                 onChange={(e) => onUpdateMaster({ footerText: e.target.value })}
-                placeholder="Confidential · Acme Corp"
+                placeholder="Confidential, Acme Corp"
                 className="w-full rounded-md border bg-background px-2 py-1"
               />
             )}

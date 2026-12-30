@@ -90,7 +90,7 @@ export default function PadPage() {
         <span className="mr-2 hidden items-center gap-1.5 text-sm text-muted-foreground sm:flex">
           <Cloud className="size-3.5" />
           <span className="font-medium text-foreground">{id}</span>
-          <span>· {expiryLabel(state.pad.expiresAt)}</span>
+          <span>{expiryLabel(state.pad.expiresAt)}</span>
         </span>
         <SaveIndicator status={status} />
         <Button variant="outline" size="sm" onClick={() => void copyLink()}>

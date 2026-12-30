@@ -3,9 +3,9 @@
  * changing how any page looks. Page content is wrapped in marked-content sequences (BDC/EMC
  * with MCIDs, or /Artifact) and a tree of structure elements points at them:
  *
- *   Document → H1–H3 (ranked by font size, plus short bold lines) · P · L → LI → Lbl/LBody ·
+ *   Document → H1–H3 (ranked by font size, plus short bold lines), P, L → LI → Lbl/LBody ·
  *              Figure (pictures, with their bounds, left without alternate text for the check
- *              to flag) · Link/Form/Annot (annotations, through object references)
+ *              to flag), Link/Form/Annot (annotations, through object references)
  *
  * Text runs are grouped into lines by baseline and into paragraphs by size, spacing, and
  * alignment; page numbers and running headers or footers repeated in the page margins become

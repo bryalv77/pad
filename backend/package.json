@@ -13,17 +13,18 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.0.2",
-    "better-auth": "^1.5.6",
-    "drizzle-orm": "^0.45.1",
-    "hono": "^4.12.9",
-    "jose": "^6.2.18"
+    "@neondatabase/serverless": "^1.2.2",
+    "@sentry/cloudflare": "^11.30.0",
+    "better-auth": "^1.7.32",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.6",
+    "jose": "^6.3.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260409.1",
-    "drizzle-kit": "^0.31.10",
-    "typescript": "~6.0.2",
-    "vitest": "^5.1.0",
-    "wrangler": "^4.163.0"
+    "@cloudflare/workers-types": "^5.20261225.1",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "~7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }

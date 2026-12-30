@@ -221,7 +221,6 @@ export default function PosApp() {
   return (
     <WorkspaceFrame
       title="Point of Sale"
-      subtitle="Fast checkout register with live cart, cash change calculator, and receipts"
       actions={
         <div className="flex items-center gap-2">
           <div className="flex rounded-md border p-0.5">
@@ -440,7 +439,7 @@ export default function PosApp() {
           <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+                <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                   <th className="px-4 py-3 font-medium">Receipt</th>
                   <th className="px-4 py-3 font-medium">Time</th>
                   <th className="px-4 py-3 font-medium">Items</th>
@@ -454,7 +453,7 @@ export default function PosApp() {
                   <tr key={s.id} className="border-b last:border-0 hover:bg-muted/20">
                     <td className="px-4 py-3 font-mono font-medium">{s.receiptNo}</td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">
-                      {s.date} · {s.timestamp}
+                      {s.date}, {s.timestamp}
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">
                       {s.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}
@@ -479,7 +478,7 @@ export default function PosApp() {
       <ModalSheet open={checkoutOpen} title="Complete Payment" onClose={() => setCheckoutOpen(false)}>
         <div className="flex flex-col gap-4">
           <div className="rounded-xl border bg-muted/30 p-4 text-center">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Amount Due</p>
+            <p className="text-xs text-muted-foreground">Amount Due</p>
             <p className="mt-1 font-mono text-3xl font-bold">{formatMoney(totals.total)}</p>
           </div>
 
@@ -560,7 +559,7 @@ export default function PosApp() {
               <div className="border-b border-dashed pb-3 text-center">
                 <p className="text-sm font-bold">PAD POS REGISTER</p>
                 <p className="text-muted-foreground">
-                  {receiptSale.date} · {receiptSale.timestamp}
+                  {receiptSale.date}, {receiptSale.timestamp}
                 </p>
                 <p className="text-muted-foreground">{receiptSale.receiptNo}</p>
               </div>

@@ -326,7 +326,6 @@ export default function CheckersApp() {
   return (
     <WorkspaceFrame
       title="Checkers"
-      subtitle="American 8×8 rules with forced captures, multi-jump chains, king crowning, and minimax AI."
       actions={
         <>
           <div className="flex rounded-md border p-0.5">
@@ -372,7 +371,6 @@ export default function CheckersApp() {
               <span className="size-3.5 rounded-full bg-red-600 ring-1 ring-red-900/40" />
               Red: {state.redCaptured}
             </span>
-            <span className="text-muted-foreground">·</span>
             <span className="flex items-center gap-1.5 font-medium">
               <span className="size-3.5 rounded-full bg-zinc-900 ring-1 ring-zinc-500" />
               {mode === 'ai' ? 'Black (AI)' : 'Black'}: {state.blackCaptured}

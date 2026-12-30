@@ -834,7 +834,7 @@ export default function CadApp() {
     const dist = Math.hypot(dx, dy)
     if (tool === 'line' || tool === 'dimension') {
       const angle = ((Math.atan2(-dy, dx) * 180) / Math.PI + 360) % 360
-      return `L ${dist.toFixed(2)} mm · ${angle.toFixed(1)}°`
+      return `L ${dist.toFixed(2)} mm, ${angle.toFixed(1)}°`
     }
     if (tool === 'rect') {
       return `${Math.abs(dx).toFixed(2)} × ${Math.abs(dy).toFixed(2)} mm`
@@ -878,7 +878,6 @@ export default function CadApp() {
   return (
     <WorkspaceFrame
       title="CAD 2D Drafting"
-      subtitle="Precision millimeter drafting with layers, snap grid, auto-dimensions, and DXF/SVG export"
       actions={
         <>
           <StatusPill
@@ -1341,7 +1340,7 @@ export default function CadApp() {
               <div className="flex flex-col gap-2.5 text-xs">
                 <div className="flex items-center justify-between rounded-md bg-muted/50 px-2 py-1">
                   <span className="text-muted-foreground">Type</span>
-                  <span className="font-mono font-medium uppercase">{selectedEntity.type}</span>
+                  <span className="font-mono font-medium">{selectedEntity.type}</span>
                 </div>
 
                 <div className="flex flex-col gap-1">
@@ -1531,7 +1530,7 @@ export default function CadApp() {
                       />
                     </div>
                     <div className="rounded-md bg-muted/50 px-2 py-1 font-mono text-xs">
-                      Ø {(selectedEntity.r * 2).toFixed(2)} mm · Area {(Math.PI * selectedEntity.r ** 2).toFixed(1)} mm²
+                      Ø {(selectedEntity.r * 2).toFixed(2)} mm, Area {(Math.PI * selectedEntity.r ** 2).toFixed(1)} mm²
                     </div>
                   </>
                 )}

@@ -349,7 +349,6 @@ export default function ChildcareApp() {
   return (
     <WorkspaceFrame
       title="Childcare Center"
-      subtitle="Attendance check-in/out, classroom rosters, daily activity feed, and monthly tuition tracking."
       actions={
         <>
           <Button type="button" variant="outline" size="sm" onClick={exportCsv} className="gap-1.5">
@@ -456,7 +455,7 @@ export default function ChildcareApp() {
                 <div className="space-y-1 text-xs text-muted-foreground">
                   <div className="flex items-center gap-1.5">
                     <Phone className="size-3" />
-                    <span className="text-foreground">{s.guardianName}</span> · {s.guardianPhone}
+                    <span className="text-foreground">{s.guardianName}</span>, {s.guardianPhone}
                   </div>
                   <div>
                     Allergies: <span className="font-medium text-foreground">{s.allergies}</span>

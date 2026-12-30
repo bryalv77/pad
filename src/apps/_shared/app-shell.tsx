@@ -52,13 +52,11 @@ export function StatusPill({
 
 export function WorkspaceFrame({
   title,
-  subtitle,
   actions,
   children,
   className,
 }: {
   title: string
-  subtitle?: string
   actions?: React.ReactNode
   children: React.ReactNode
   className?: string
@@ -66,10 +64,7 @@ export function WorkspaceFrame({
   return (
     <div className={cn('mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 p-4 sm:p-6', className)}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-        <div className="min-w-0">
-          <h1 className="truncate text-xl font-semibold tracking-tight">{title}</h1>
-          {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
-        </div>
+        <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight">{title}</h1>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
       {children}

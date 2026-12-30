@@ -1,4 +1,4 @@
-import { Clock, RotateCcw, Sparkles, Trophy, Undo2 } from 'lucide-react'
+import { Clock, RotateCcw, Trophy, Undo2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { StatusPill, WorkspaceFrame } from '@/apps/_shared/app-shell'
 import { Button } from '@/components/ui/button'
@@ -300,7 +300,6 @@ export default function SolitaireApp() {
   return (
     <WorkspaceFrame
       title="Klondike Solitaire"
-      subtitle="Click a card to select and click destination to move, or double-click any card to send it straight to foundations."
       actions={
         <>
           <div className="flex rounded-md border p-0.5">
@@ -325,7 +324,7 @@ export default function SolitaireApp() {
           </div>
           {canAutoFinish && (
             <Button type="button" size="sm" variant="secondary" onClick={handleAutoComplete} className="gap-1.5">
-              <Sparkles className="size-3.5" /> Auto-Complete
+              <RotateCcw className="size-3.5" /> Auto-Complete
             </Button>
           )}
           <Button
@@ -371,7 +370,7 @@ export default function SolitaireApp() {
           <div className="mb-5 flex items-center justify-between rounded-xl border border-emerald-400/40 bg-emerald-500/20 px-4 py-3">
             <div className="flex items-center gap-2 font-semibold">
               <Trophy className="size-5 text-amber-300" />
-              Congratulations! Completed in {state.moves} moves ({formatTime(seconds)}) · Score {state.score}
+              Congratulations! Completed in {state.moves} moves ({formatTime(seconds)}), Score {state.score}
             </div>
             <Button type="button" size="sm" onClick={() => handleNewDeal()}>
               Play Again

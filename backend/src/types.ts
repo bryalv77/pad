@@ -10,6 +10,8 @@ export interface Env {
   STORAGE_BUCKET?: R2Bucket
   PAD_ROOM?: DurableObjectNamespace
   PAD_QUOTA?: DurableObjectNamespace
+  SENTRY_DSN?: string
+  SENTRY_ENVIRONMENT?: string
 }
 
 export interface Actor {

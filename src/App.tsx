@@ -13,7 +13,7 @@ const AppsPage = lazy(() => import('@/pages/apps'))
 const AppHostPage = lazy(() => import('@/pages/app-host'))
 const SentryRoutes = Sentry.wrapReactRouterRouting(Routes)
 
-const SITE_TITLE = 'Pad — simple shared notepad'
+const SITE_TITLE = 'Pad: shared notepad'
 
 /** Pad pages hold user content, so keep them out of search results and title them usefully. */
 function DocumentMeta() {
@@ -26,9 +26,9 @@ function DocumentMeta() {
     const isPad = !isHome && !isApps && !isHostedApp
     if (!isHostedApp) {
       document.title = isApps
-        ? 'Apps · Pad'
+        ? 'Pad: Apps'
         : isPad
-          ? `${decodeURIComponent(pathname.slice(1))} · Pad`
+          ? `Pad: ${decodeURIComponent(pathname.slice(1))}`
           : SITE_TITLE
     }
 

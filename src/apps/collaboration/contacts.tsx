@@ -495,7 +495,6 @@ export default function ContactsApp() {
   return (
     <WorkspaceFrame
       title="Contacts"
-      subtitle="Directory with groups, favorites, and standard vCard (.vcf) import & export"
       actions={
         <>
           <input
@@ -615,7 +614,7 @@ export default function ContactsApp() {
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{fullNameOf(contact)}</p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {[contact.role, contact.company].filter(Boolean).join(' · ') ||
+                          {[contact.role, contact.company].filter(Boolean).join(', ') ||
                             contact.email ||
                             contact.phone}
                         </p>
@@ -776,7 +775,7 @@ export default function ContactsApp() {
                   </p>
                   <p className="mt-1 text-sm font-medium">
                     {selectedContact.company || '—'}
-                    {selectedContact.role ? ` · ${selectedContact.role}` : ''}
+                    {selectedContact.role ? `, ${selectedContact.role}` : ''}
                   </p>
                 </div>
 

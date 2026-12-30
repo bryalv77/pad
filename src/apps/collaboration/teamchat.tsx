@@ -497,7 +497,6 @@ export default function TeamchatApp() {
   return (
     <WorkspaceFrame
       title="Teamchat"
-      subtitle="Channels, direct messages, threads, and reactions with instant room sync"
       actions={
         <>
           <StatusPill
@@ -536,7 +535,7 @@ export default function TeamchatApp() {
           <div className="flex-1 space-y-5 overflow-y-auto p-3">
             <div>
               <div className="mb-1.5 flex items-center justify-between px-2">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-xs font-semibold text-muted-foreground">
                   Channels
                 </span>
                 <button
@@ -588,7 +587,7 @@ export default function TeamchatApp() {
 
             <div>
               <div className="mb-1.5 flex items-center justify-between px-2">
-                <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <span className="text-xs font-semibold text-muted-foreground">
                   Direct Messages
                 </span>
                 <button

@@ -644,7 +644,6 @@ export default function ParametricApp() {
   return (
     <WorkspaceFrame
       title="Parametric 3D Modeler"
-      subtitle="Feature-driven mechanical CAD with live mass properties and ASCII STL / OBJ export"
       actions={
         <>
           <StatusPill
@@ -807,7 +806,7 @@ export default function ParametricApp() {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/40 px-3 py-2">
             <div className="flex items-center gap-1.5">
               <Box className="size-4 text-primary" />
-              <span className="text-xs font-medium">3D Viewport — Drag to orbit · Scroll to zoom</span>
+              <span className="text-xs font-medium">3D Viewport — Drag to orbit, Scroll to zoom</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
@@ -866,10 +865,10 @@ export default function ParametricApp() {
             />
             <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap gap-2">
               <div className="rounded-md border border-slate-700 bg-slate-900/90 px-2.5 py-1 font-mono text-xs text-slate-200">
-                Yaw {Math.round((camera.yaw * 180) / Math.PI)}° · Pitch {Math.round((camera.pitch * 180) / Math.PI)}°
+                Yaw {Math.round((camera.yaw * 180) / Math.PI)}°, Pitch {Math.round((camera.pitch * 180) / Math.PI)}°
               </div>
               <div className="rounded-md border border-slate-700 bg-slate-900/90 px-2.5 py-1 font-mono text-xs text-sky-300">
-                {material.name} · {massGrams.toFixed(1)} g
+                {material.name}, {massGrams.toFixed(1)} g
               </div>
             </div>
           </div>

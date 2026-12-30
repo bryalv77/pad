@@ -462,7 +462,6 @@ export default function VectorStudioApp() {
   return (
     <WorkspaceFrame
       title="Vector Studio"
-      subtitle="Interactive SVG artboard with shapes, freehand paths, text, layers, snap-to-grid, and SVG/PNG export."
       actions={
         <>
           <StatusPill label={`${elements.length} layers`} tone="info" />
@@ -492,7 +491,7 @@ export default function VectorStudioApp() {
         {/* Left Tools + Layers */}
         <div className="flex flex-col gap-4 rounded-xl border bg-card p-3.5">
           <div className="space-y-2">
-            <Label className="text-xs uppercase tracking-wider text-muted-foreground">Tools</Label>
+            <Label className="text-xs text-muted-foreground">Tools</Label>
             <div className="grid grid-cols-2 gap-1.5">
               {tools.map(({ id, label, icon: Icon }) => (
                 <Button
@@ -511,7 +510,7 @@ export default function VectorStudioApp() {
 
           <div className="flex flex-1 flex-col gap-2 border-t pt-3">
             <div className="flex items-center justify-between">
-              <Label className="text-xs uppercase tracking-wider text-muted-foreground">Layers</Label>
+              <Label className="text-xs text-muted-foreground">Layers</Label>
               <div className="flex gap-1">
                 <Button
                   variant="ghost"
@@ -568,7 +567,7 @@ export default function VectorStudioApp() {
                   }`}
                 >
                   <span className="truncate font-medium">{el.name}</span>
-                  <span className="ml-2 text-[10px] uppercase opacity-70">{el.kind}</span>
+                  <span className="ml-2 text-[10px] opacity-70">{el.kind}</span>
                 </button>
               ))}
               {elements.length === 0 && (

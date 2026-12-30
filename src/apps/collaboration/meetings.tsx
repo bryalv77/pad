@@ -25,6 +25,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAppState, workspaceHeaders } from '@/lib/use-app-state'
 import { cn } from '@/lib/utils'
+import type { MeetingSignal } from './meeting-signal'
+import { useMeetingCall } from './use-meeting-call'
 
 interface ChatMessage {
   id: string
@@ -63,7 +65,7 @@ interface RemoteRoomResponse {
       sender?: string
       text?: string
       createdAt?: string
-    }
+    } & Record<string, unknown>
     createdAt: number
   }>
 }
@@ -136,11 +138,42 @@ function stopStream(stream: MediaStream | null): void {
   }
 }
 
+async function postRoomEvent(
+  roomId: string,
+  type: string,
+  payload: unknown,
+): Promise<{ id: number; createdAt: number } | null> {
+  try {
+    const res = await fetch(
+      `/api/workspace/rooms/meetings/${encodeURIComponent(roomId)}/events`,
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: workspaceHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ type, payload }),
+      },
+    )
+    if (!res.ok) return null
+    return (await res.json()) as { id: number; createdAt: number }
+  } catch {
+    return null
+  }
+}
+
+function RemoteVideo({ stream, className }: { stream: MediaStream; className?: string }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.srcObject = stream
+  }, [stream])
+  return <video ref={videoRef} autoPlay playsInline className={className} />
+}
+
 export default function MeetingsApp() {
   const [settings, setSettings] = useAppState<MeetingsSettings>('meetings', 'settings', INITIAL_SETTINGS)
   const [joinInput, setJoinInput] = useState('')
   const [meetingTitle, setMeetingTitle] = useState('')
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null)
+  const [myJoinId, setMyJoinId] = useState<number | null>(null)
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('local')
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>('chat')
@@ -161,10 +194,30 @@ export default function MeetingsApp() {
   const pipVideoRef = useRef<HTMLVideoElement | null>(null)
   const lastEventIdRef = useRef(0)
   const chatEndRef = useRef<HTMLDivElement | null>(null)
+  const activeRoomIdRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    activeRoomIdRef.current = activeRoomId
+  }, [activeRoomId])
 
   const activeRoom = activeRoomId
     ? settings.recentRooms.find((r) => r.roomId === activeRoomId) ?? null
     : null
+
+  const sendSignal = useCallback(
+    (signal: MeetingSignal) => {
+      if (activeRoomId) void postRoomEvent(activeRoomId, 'signal', signal)
+    },
+    [activeRoomId],
+  )
+  const { peerId, remotePeers, handleSignalEvent } = useMeetingCall({
+    roomId: activeRoomId,
+    myJoinId,
+    displayName: settings.displayName,
+    localStream: cameraStream,
+    screenStream,
+    sendSignal,
+  })
 
   const updateRoom = useCallback(
     (roomId: string, updater: (room: RoomRecord) => RoomRecord) => {
@@ -238,6 +291,10 @@ export default function MeetingsApp() {
           const maxId = remoteEvents.reduce((acc, ev) => Math.max(acc, ev.id), lastEventIdRef.current)
           lastEventIdRef.current = maxId
 
+          for (const ev of remoteEvents) {
+            if (ev.type === 'signal') handleSignalEvent(ev.id, ev.payload)
+          }
+
           const incomingMessages: ChatMessage[] = remoteEvents
             .filter((ev) => ev.type === 'chat' && typeof ev.payload?.text === 'string')
             .map((ev) => ({
@@ -277,13 +334,13 @@ export default function MeetingsApp() {
     void poll()
     const interval = setInterval(() => {
       void poll()
-    }, 4000)
+    }, 600)
 
     return () => {
       cancelled = true
       clearInterval(interval)
     }
-  }, [activeRoomId, updateRoom])
+  }, [activeRoomId, updateRoom, handleSignalEvent])
 
   // Auto-scroll chat to bottom when new messages arrive
   const messageCount = activeRoom?.messages.length ?? 0
@@ -425,16 +482,28 @@ export default function MeetingsApp() {
       }
     })
 
-    setActiveRoomId(roomId)
     setJoinInput('')
     setMeetingTitle('')
 
     if (!cameraStreamRef.current) {
       await startCameraAndMic(true)
     }
+
+    const joinEvent = await postRoomEvent(roomId, 'signal', {
+      kind: 'join',
+      from: peerId,
+      name: settings.displayName.trim() || 'Guest',
+    })
+    lastEventIdRef.current = 0
+    setMyJoinId(joinEvent?.id ?? null)
+    setActiveRoomId(roomId)
+    if (!joinEvent) setSyncStatus('local')
   }
 
   const handleLeaveCall = () => {
+    if (activeRoomId) {
+      void postRoomEvent(activeRoomId, 'signal', { kind: 'leave', from: peerId })
+    }
     stopStream(cameraStreamRef.current)
     stopStream(screenStreamRef.current)
     cameraStreamRef.current = null
@@ -444,10 +513,19 @@ export default function MeetingsApp() {
     setVideoEnabled(false)
     setAudioMuted(false)
     setMediaError(null)
+    setMyJoinId(null)
     setActiveRoomId(null)
     setElapsedSeconds(0)
     toast('Left meeting')
   }
+
+  useEffect(() => {
+    return () => {
+      if (activeRoomIdRef.current) {
+        void postRoomEvent(activeRoomIdRef.current, 'signal', { kind: 'leave', from: peerId })
+      }
+    }
+  }, [peerId])
 
   const handleCopyCode = async (roomId: string) => {
     try {
@@ -551,7 +629,6 @@ export default function MeetingsApp() {
     return (
       <WorkspaceFrame
         title="Meetings"
-        subtitle="Instant video rooms, screen sharing, in-call chat, and shared meeting notes"
         actions={
           <Button onClick={() => void enterRoom(generateRoomCode(), meetingTitle || 'Instant Meeting')}>
             <Video className="size-4" />
@@ -703,7 +780,7 @@ export default function MeetingsApp() {
                     <div className="min-w-0">
                       <p className="truncate font-medium">{room.title}</p>
                       <p className="truncate font-mono text-xs text-muted-foreground">
-                        {room.roomId} · {room.messages.length} msgs · {room.lastJoined}
+                        {room.roomId}, {room.messages.length} msgs, {room.lastJoined}
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
@@ -733,7 +810,6 @@ export default function MeetingsApp() {
   return (
     <WorkspaceFrame
       title={activeRoom.title}
-      subtitle={`Room: ${activeRoom.roomId}`}
       actions={
         <>
           <StatusPill
@@ -761,62 +837,80 @@ export default function MeetingsApp() {
       <div className="grid min-h-[540px] flex-1 gap-4 lg:grid-cols-12">
         {/* Video Stage + Controls */}
         <div className="flex flex-col gap-3 lg:col-span-8">
-          <div className="relative flex flex-1 min-h-[360px] items-center justify-center overflow-hidden rounded-2xl border bg-zinc-950 text-zinc-100">
-            <video
-              ref={mainVideoRef}
-              autoPlay
-              muted
-              playsInline
-              className={cn(
-                'size-full object-contain',
-                !screenStream && 'object-cover -scale-x-100',
-                !screenStream && (!cameraStream || !videoEnabled) && 'hidden',
-              )}
-            />
-
-            {!screenStream && (!cameraStream || !videoEnabled) && (
-              <div className="flex flex-col items-center gap-3 p-6 text-center">
-                <div className="flex size-24 items-center justify-center rounded-full bg-zinc-800 text-2xl font-semibold ring-2 ring-zinc-700">
-                  {initialsOf(settings.displayName)}
-                </div>
-                <div>
-                  <p className="text-base font-medium">{settings.displayName || 'You'}</p>
-                  <p className="mt-1 max-w-sm text-xs text-zinc-400">
-                    {mediaError ?? 'Camera is currently off. Click Camera below to enable video.'}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Screen Share Picture-in-Picture self camera */}
-            {screenStream && cameraStream && videoEnabled && (
-              <div className="absolute right-3 bottom-3 h-28 w-44 overflow-hidden rounded-xl border border-white/20 bg-zinc-900 shadow-lg">
+          <div className="relative flex flex-1 min-h-[360px] flex-col overflow-hidden rounded-2xl border bg-zinc-950 p-2 text-zinc-100">
+            <div className={cn('grid min-h-0 flex-1 gap-2', remotePeers.length > 0 && 'sm:grid-cols-2')}>
+              <div className="relative flex min-h-[240px] items-center justify-center overflow-hidden rounded-xl bg-black">
                 <video
-                  ref={pipVideoRef}
+                  ref={mainVideoRef}
                   autoPlay
                   muted
                   playsInline
-                  className="size-full object-cover -scale-x-100"
+                  className={cn(
+                    'size-full object-contain',
+                    !screenStream && 'object-cover -scale-x-100',
+                    !screenStream && (!cameraStream || !videoEnabled) && 'hidden',
+                  )}
                 />
-              </div>
-            )}
 
-            {/* Top badges */}
-            <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium backdrop-blur-xs">
-                <span className="size-2 rounded-full bg-emerald-400" />
-                {settings.displayName || 'You'} {audioMuted && '(Muted)'}
-              </span>
-              {screenStream && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600/90 px-2.5 py-1 text-xs font-medium text-white">
-                  <Monitor className="size-3" />
-                  Presenting Screen
-                </span>
-              )}
+                {!screenStream && (!cameraStream || !videoEnabled) && (
+                  <div className="flex flex-col items-center gap-3 p-6 text-center">
+                    <div className="flex size-24 items-center justify-center rounded-full bg-zinc-800 text-2xl font-semibold ring-2 ring-zinc-700">
+                      {initialsOf(settings.displayName)}
+                    </div>
+                    <div>
+                      <p className="text-base font-medium">{settings.displayName || 'You'}</p>
+                      <p className="mt-1 max-w-sm text-xs text-zinc-400">
+                        {mediaError ?? 'Camera is currently off. Click Camera below to enable video.'}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Screen Share Picture-in-Picture self camera */}
+                {screenStream && cameraStream && videoEnabled && (
+                  <div className="absolute right-3 bottom-3 h-28 w-44 overflow-hidden rounded-xl border border-white/20 bg-zinc-900 shadow-lg">
+                    <video
+                      ref={pipVideoRef}
+                      autoPlay
+                      muted
+                      playsInline
+                      className="size-full object-cover -scale-x-100"
+                    />
+                  </div>
+                )}
+
+                {/* Top badges */}
+                <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium backdrop-blur-xs">
+                    <span className="size-2 rounded-full bg-emerald-400" />
+                    {settings.displayName || 'You'} {audioMuted && '(Muted)'}
+                  </span>
+                  {screenStream && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600/90 px-2.5 py-1 text-xs font-medium text-white">
+                      <Monitor className="size-3" />
+                      Presenting Screen
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {remotePeers.map((remote) => (
+                <div
+                  key={remote.peerId}
+                  className="relative flex min-h-[200px] items-center justify-center overflow-hidden rounded-xl bg-black"
+                >
+                  <RemoteVideo stream={remote.stream} className="size-full object-cover" />
+                  <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium backdrop-blur-xs">
+                    <span className="size-2 rounded-full bg-emerald-400" />
+                    {remote.name}
+                  </span>
+                </div>
+              ))}
             </div>
 
             <div className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium backdrop-blur-xs">
-              <Users className="size-3.5" />1 active
+              <Users className="size-3.5" />
+              {remotePeers.length + 1} active
             </div>
           </div>
 

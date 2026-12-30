@@ -372,7 +372,6 @@ export default function TimeTrackingApp() {
   return (
     <WorkspaceFrame
       title="Time Tracking"
-      subtitle="Live stopwatch, billable project rates, weekly analytics, and timesheet exports"
       actions={
         <>
           <Button variant="outline" size="sm" onClick={() => setProjectModalOpen(true)}>
@@ -586,7 +585,7 @@ export default function TimeTrackingApp() {
                     <p className="truncate text-sm font-medium">{project.name}</p>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {project.client} · {formatMoney(project.hourlyRate)}/hr
+                    {project.client}, {formatMoney(project.hourlyRate)}/hr
                   </p>
                 </div>
                 <div className="text-right">
@@ -629,7 +628,6 @@ export default function TimeTrackingApp() {
                             className={cn('size-2 rounded-full', proj?.color ?? 'bg-muted-foreground')}
                           />
                           <span>{proj?.name ?? 'Project'}</span>
-                          <span>·</span>
                           <span>{proj?.client ?? ''}</span>
                         </div>
                       </div>

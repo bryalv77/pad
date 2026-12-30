@@ -1089,7 +1089,7 @@ export function InspectorPanel({
                     <div key={anim.id} className="space-y-1.5 rounded-lg border p-2">
                       <div className="flex items-center justify-between gap-1">
                         <span className="truncate font-medium">
-                          {idx + 1}. {target?.name || target?.type || 'Object'} · {anim.effect}
+                          {idx + 1}. {target?.name || target?.type || 'Object'}, {anim.effect}
                         </span>
                         <div className="flex items-center gap-0.5">
                           <button

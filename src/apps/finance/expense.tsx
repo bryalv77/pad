@@ -267,7 +267,6 @@ export default function ExpenseApp() {
   return (
     <WorkspaceFrame
       title="Expenses"
-      subtitle="Submit receipts, approve spend, and track employee reimbursements"
       actions={
         <>
           <Button type="button" variant="outline" size="sm" onClick={exportCsv}>
@@ -368,7 +367,7 @@ export default function ExpenseApp() {
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+            <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
               <th className="px-4 py-3 font-medium">Merchant</th>
               <th className="px-4 py-3 font-medium">Category</th>
               <th className="px-4 py-3 font-medium">Date</th>

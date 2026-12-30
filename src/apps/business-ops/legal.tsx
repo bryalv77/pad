@@ -17,7 +17,6 @@ function addDaysIso(days: number): string {
 const CONFIG: DataWorkspaceConfig = {
   slug: 'legal-matters',
   title: 'Legal Matter Management',
-  subtitle: 'Track cases, practice areas, billable hours & fees, trust retainer balances, and court deadlines.',
   entityLabel: 'Matter',
   statusField: 'stage',
   statusOptions: MATTER_STAGES,

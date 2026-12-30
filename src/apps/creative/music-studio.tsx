@@ -407,7 +407,6 @@ export default function MusicStudioApp() {
   return (
     <WorkspaceFrame
       title="Music Studio"
-      subtitle="Web Audio 16-step beatmaker & synth sequencer with 6 synthesized tracks, mixer controls, grooves, and live keyboard."
       actions={
         <>
           <StatusPill label={`${seq.bpm} BPM`} tone={playing ? 'success' : 'info'} />
@@ -468,7 +467,7 @@ export default function MusicStudioApp() {
         <div className="min-w-[780px] space-y-2">
           {/* Step Header Indicator */}
           <div className="grid grid-cols-[210px_1fr] items-center gap-3 pb-1">
-            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               Track / Mixer
             </span>
             <div className="grid grid-cols-16 gap-1">

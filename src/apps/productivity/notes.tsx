@@ -411,7 +411,6 @@ export default function NotesApp() {
   return (
     <WorkspaceFrame
       title="Notes"
-      subtitle="Organize ideas, Markdown notes, tags, and checklists across notebooks"
       actions={
         <>
           <Button variant="outline" size="sm" onClick={() => setNotebookModalOpen(true)}>
@@ -444,7 +443,7 @@ export default function NotesApp() {
         {/* Notebooks & Tags Sidebar */}
         <aside className="flex flex-col gap-4 rounded-xl border bg-card p-3">
           <div>
-            <p className="mb-2 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">
               Views
             </p>
             <div className="space-y-1">
@@ -481,7 +480,7 @@ export default function NotesApp() {
 
           <div>
             <div className="mb-2 flex items-center justify-between px-2">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Notebooks
               </p>
               <button
@@ -534,7 +533,7 @@ export default function NotesApp() {
 
           <div className="border-t pt-3">
             <div className="mb-2 flex items-center justify-between px-2">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Tags
               </p>
               {selectedTag && (
@@ -807,7 +806,7 @@ export default function NotesApp() {
                 {/* Checklist Section */}
                 <div className="rounded-lg border bg-muted/20 p-3">
                   <div className="mb-2 flex items-center justify-between">
-                    <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    <p className="text-xs font-semibold text-muted-foreground">
                       Checklist ({activeNote.checklist.filter((c) => c.done).length}/
                       {activeNote.checklist.length})
                     </p>
@@ -869,7 +868,7 @@ export default function NotesApp() {
               {/* Footer */}
               <div className="flex items-center justify-between border-t px-4 py-2 text-xs text-muted-foreground">
                 <span>
-                  {wordCount} {wordCount === 1 ? 'word' : 'words'} · {activeNote.content.length} chars
+                  {wordCount} {wordCount === 1 ? 'word' : 'words'}, {activeNote.content.length} chars
                 </span>
                 <span>Updated {activeNote.updatedAt}</span>
               </div>

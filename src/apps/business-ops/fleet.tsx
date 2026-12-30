@@ -331,7 +331,6 @@ export default function FleetApp() {
   return (
     <WorkspaceFrame
       title="Fleet Management"
-      subtitle="Vehicle registry, odometer & service intervals, and fuel/maintenance efficiency tracking."
       actions={
         <>
           <div className="flex rounded-md border p-0.5">
@@ -430,7 +429,7 @@ export default function FleetApp() {
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                 <th className="px-4 py-3 font-medium">Vehicle</th>
                 <th className="px-4 py-3 font-medium">Plate</th>
                 <th className="px-4 py-3 font-medium">VIN</th>
@@ -501,7 +500,7 @@ export default function FleetApp() {
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                 <th className="px-4 py-3 font-medium">Date</th>
                 <th className="px-4 py-3 font-medium">Vehicle</th>
                 <th className="px-4 py-3 font-medium">Type</th>

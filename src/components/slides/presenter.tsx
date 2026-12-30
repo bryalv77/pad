@@ -519,7 +519,7 @@ export function SlidePresenter({
           <aside aria-label="Presenter notes panel" className="flex w-80 shrink-0 flex-col border-l border-zinc-800 bg-zinc-900 p-4">
             <div className="mb-3 flex items-center justify-between border-b border-zinc-800 pb-3">
               <div>
-                <div className="text-[11px] uppercase tracking-wider text-zinc-400">
+                <div className="text-[11px] text-zinc-400">
                   {rehearseMode ? 'Rehearse Timings' : 'Elapsed Time'}
                 </div>
                 <div className="font-mono text-2xl font-bold" data-testid="presenter-timer">
@@ -554,7 +554,7 @@ export function SlidePresenter({
 
             {/* Next slide preview */}
             <div className="mb-4">
-              <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-400">Next Slide</div>
+              <div className="mb-1.5 text-[11px] font-medium text-zinc-400">Next Slide</div>
               {nextItem ? (
                 <div className="overflow-hidden rounded border border-zinc-700 bg-black" style={{ width: 288, height: Math.round((288 / sw) * sh) }}>
                   <div className="pointer-events-none" style={{ width: sw, height: sh, transform: `scale(${288 / sw})`, transformOrigin: 'top left' }}>
@@ -571,7 +571,7 @@ export function SlidePresenter({
             {/* Speaker Notes */}
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Speaker Notes</span>
+                <span className="text-[11px] font-medium text-zinc-400">Speaker Notes</span>
                 <div className="flex gap-1 text-xs">
                   <button type="button" onClick={() => setNotesFontSize((s) => Math.max(12, s - 2))} className="rounded bg-zinc-800 px-1.5 py-0.5 hover:bg-zinc-700">
                     A-

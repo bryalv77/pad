@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { AppHub } from '@/components/apps/app-hub'
 
 describe('AppHub', () => {
-  it('renders all 46 apps and filters by search query and category', async () => {
+  it('renders all 47 apps and filters by search query and category', async () => {
     const user = userEvent.setup()
     render(
       <MemoryRouter>
@@ -13,9 +13,12 @@ describe('AppHub', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByText('Workspace Apps (46)')).toBeInTheDocument()
+    expect(screen.getByText('Workspace Apps (47)')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /PDF Editor/i })).toHaveAttribute('href', '/app/pdf')
     expect(screen.getByRole('link', { name: /Photo Studio/i })).toHaveAttribute('href', '/app/photo-studio')
     expect(screen.getByRole('link', { name: /API Client/i })).toHaveAttribute('href', '/app/api-client')
+    expect(screen.getByRole('link', { name: /Tasks/i })).toHaveTextContent('Sign in required')
+    expect(screen.getByRole('link', { name: /Photo Studio/i })).not.toHaveTextContent('Sign in required')
 
     const search = screen.getByLabelText(/search workspace apps/i)
     await user.type(search, 'AutoCAD')

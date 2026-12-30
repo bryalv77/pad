@@ -137,7 +137,7 @@ export function ExportPrintModal({
     <ModalShell title="Export & Print" onClose={onClose} maxWidth="max-w-xl">
       <div className="space-y-4">
         <div>
-          <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Download File</div>
+          <div className="mb-2 text-xs font-semibold text-muted-foreground">Download File</div>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -219,7 +219,7 @@ export function ExportPrintModal({
         </div>
 
         <div className="border-t pt-3">
-          <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Print / Save as PDF</div>
+          <div className="mb-2 text-xs font-semibold text-muted-foreground">Print / Save as PDF</div>
           <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="Print layout"

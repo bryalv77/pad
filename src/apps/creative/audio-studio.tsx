@@ -7,7 +7,7 @@ import {
   Mic,
   Play,
   Scissors,
-  Sparkles,
+  AudioWaveform,
   Square,
   TrendingDown,
   TrendingUp,
@@ -571,13 +571,12 @@ export default function AudioStudioApp() {
   return (
     <WorkspaceFrame
       title="Audio Studio"
-      subtitle="Web Audio waveform editor with microphone recording, audio import, DSP effects, trimming, and PCM WAV export."
       actions={
         <>
           <StatusPill
             label={
               audioBuffer
-                ? `${audioBuffer.numberOfChannels}ch · ${audioBuffer.sampleRate}Hz · ${formatSec(duration)}`
+                ? `${audioBuffer.numberOfChannels}ch, ${audioBuffer.sampleRate}Hz, ${formatSec(duration)}`
                 : 'Empty Session'
             }
             tone={recording ? 'danger' : audioBuffer ? 'success' : 'neutral'}
@@ -629,7 +628,7 @@ export default function AudioStudioApp() {
               440Hz Tone
             </Button>
             <Button variant="outline" size="xs" onClick={() => handleGenerateTone('chord')}>
-              <Sparkles className="size-3" />
+              <AudioWaveform className="size-3" />
               C Major Chord
             </Button>
             <Button variant="outline" size="xs" onClick={() => handleGenerateTone('sweep')}>
@@ -737,7 +736,7 @@ export default function AudioStudioApp() {
               Apply Gain
             </Button>
             <Button size="sm" variant="outline" onClick={handleNormalize} disabled={!audioBuffer}>
-              <Sparkles className="size-3.5" />
+              <AudioWaveform className="size-3.5" />
               Normalize
             </Button>
           </div>

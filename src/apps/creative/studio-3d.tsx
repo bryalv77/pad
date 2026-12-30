@@ -479,7 +479,7 @@ export default function Studio3DApp() {
     ctx.fillStyle = 'rgba(226, 232, 240, 0.72)'
     ctx.font = '500 11px ui-monospace, SFMono-Regular, monospace'
     ctx.fillText(
-      `Drag to orbit · Scroll to zoom · ${renderMode.toUpperCase()} · ${triangles.length} tris`,
+      `Drag to orbit, Scroll to zoom, ${renderMode.toUpperCase()}, ${triangles.length} tris`,
       12,
       h - 12,
     )
@@ -623,7 +623,6 @@ export default function Studio3DApp() {
   return (
     <WorkspaceFrame
       title="3D Studio"
-      subtitle="Interactive 3D viewport with perspective orbit camera, shaded/wireframe lighting, primitives, and Wavefront .obj export."
       actions={
         <>
           <StatusPill label={`${objects.length} objects`} tone="info" />
@@ -661,7 +660,7 @@ export default function Studio3DApp() {
         {/* Left: Add Primitives + Scene Hierarchy */}
         <div className="flex flex-col gap-4 rounded-xl border bg-card p-3.5">
           <div className="space-y-2">
-            <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+            <Label className="text-xs text-muted-foreground">
               Add Primitive
             </Label>
             <div className="grid grid-cols-2 gap-1.5">
@@ -684,7 +683,7 @@ export default function Studio3DApp() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Layers className="size-3.5 text-muted-foreground" />
-                <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+                <Label className="text-xs text-muted-foreground">
                   Hierarchy
                 </Label>
               </div>
@@ -804,13 +803,13 @@ export default function Studio3DApp() {
                 ] as const
               ).map(({ prop, label, step }) => (
                 <div key={prop} className="space-y-1.5 border-t pt-2.5">
-                  <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+                  <Label className="text-xs text-muted-foreground">
                     {label}
                   </Label>
                   <div className="grid grid-cols-3 gap-1.5">
                     {(['x', 'y', 'z'] as const).map((axis) => (
                       <div key={axis} className="space-y-0.5">
-                        <span className="text-[10px] font-semibold uppercase text-muted-foreground">
+                        <span className="text-[10px] font-semibold text-muted-foreground">
                           {axis}
                         </span>
                         <Input

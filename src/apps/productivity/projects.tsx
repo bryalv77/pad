@@ -355,7 +355,6 @@ export default function ProjectsApp() {
   return (
     <WorkspaceFrame
       title="Projects"
-      subtitle={activeProject?.description ?? 'Plan and deliver work across Board, List, and Timeline views'}
       actions={
         <>
           <select
@@ -692,7 +691,7 @@ export default function ProjectsApp() {
                         {task.title}
                       </button>
                       <p className="text-[11px] text-muted-foreground">
-                        {task.assignee} · {task.status}
+                        {task.assignee}, {task.status}
                       </p>
                     </div>
                     <div className="relative h-7 rounded bg-muted/40">
@@ -705,7 +704,7 @@ export default function ProjectsApp() {
                           barTone,
                         )}
                       >
-                        {task.points}pt · {task.dueDate.slice(5)}
+                        {task.points}pt, {task.dueDate.slice(5)}
                       </button>
                     </div>
                   </div>

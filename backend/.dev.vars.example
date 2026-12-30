@@ -11,3 +11,6 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 # Optional: Neon Auth JWKS URL if you also enable managed Neon Auth tokens
 NEON_AUTH_JWKS_URL=
+# Optional overrides for Sentry (defaults to the devalv/pad backend DSN and production)
+SENTRY_DSN=
+SENTRY_ENVIRONMENT=

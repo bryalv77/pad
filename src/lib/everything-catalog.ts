@@ -21,6 +21,7 @@ import {
   Dices,
   FileCheck2,
   FileSignature,
+  FileType,
   Film,
   Grid3x3,
   Headphones,
@@ -76,7 +77,7 @@ export interface SuiteApp {
 }
 
 export const APP_CATEGORIES: readonly AppCategory[] = [
-  { id: 'office', label: 'Office', description: 'Notebooks and relational databases' },
+  { id: 'office', label: 'Office', description: 'PDFs, notebooks and relational databases' },
   { id: 'collaboration', label: 'Collaboration', description: 'Meetings, chat, email, contacts, calendar & e-signatures' },
   { id: 'creative', label: 'Creative Tools', description: 'Photo, video, vector, audio, music & 3D studios' },
   { id: 'engineering', label: 'Engineering', description: 'CAD, parametric modeling, PCB circuits & architecture' },
@@ -89,6 +90,15 @@ export const APP_CATEGORIES: readonly AppCategory[] = [
 
 export const SUITE_APPS: readonly SuiteApp[] = [
   // Office
+  {
+    slug: 'pdf',
+    name: 'PDF Editor',
+    category: 'office',
+    alternativeTo: 'Adobe Acrobat, Foxit',
+    description: 'Edit, annotate, sign, OCR, redact, organize and export PDFs with cloud storage.',
+    icon: FileType,
+    accent: 'text-red-600 bg-red-500/10',
+  },
   {
     slug: 'notes',
     name: 'Notes',
@@ -520,6 +530,16 @@ export const SUITE_APPS: readonly SuiteApp[] = [
     accent: 'text-indigo-600 bg-indigo-500/10',
   },
 ] as const
+
+const AUTH_REQUIRED_CATEGORIES: ReadonlySet<AppCategoryId> = new Set([
+  'collaboration',
+  'productivity',
+  'finance',
+  'business',
+])
+
+export const appRequiresAuth = (app: Pick<SuiteApp, 'category'>): boolean =>
+  AUTH_REQUIRED_CATEGORIES.has(app.category)
 
 // Backward-compatible aliases
 export type EverythingApp = SuiteApp

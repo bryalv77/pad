@@ -207,7 +207,6 @@ export default function PropertyManagementApp() {
   return (
     <WorkspaceFrame
       title="Property Management"
-      subtitle="Units & leases ledger, rent collection tracking, occupancy KPIs, and maintenance status."
       actions={
         <>
           <Button type="button" variant="outline" size="sm" onClick={exportCsv} className="gap-1.5">
@@ -275,7 +274,7 @@ export default function PropertyManagementApp() {
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+            <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
               <th className="px-4 py-3 font-medium">Property / Unit</th>
               <th className="px-4 py-3 font-medium">Tenant</th>
               <th className="px-4 py-3 text-right font-medium">Monthly Rent</th>

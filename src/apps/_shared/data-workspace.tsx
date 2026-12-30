@@ -35,7 +35,6 @@ export interface WorkspaceMetric {
 export interface DataWorkspaceConfig {
   slug: string
   title: string
-  subtitle: string
   entityLabel: string
   statusField?: string
   statusOptions?: readonly string[]
@@ -120,7 +119,6 @@ export function DataWorkspace({ config }: { config: DataWorkspaceConfig }) {
   return (
     <WorkspaceFrame
       title={config.title}
-      subtitle={config.subtitle}
       actions={
         <>
           {config.extraToolbar}
@@ -286,7 +284,7 @@ export function DataWorkspace({ config }: { config: DataWorkspaceConfig }) {
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                 {tableFields.map((f) => (
                   <th key={f.key} className="px-4 py-3 font-medium">
                     {f.label}

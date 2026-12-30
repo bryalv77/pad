@@ -215,8 +215,8 @@ function applyBgMove(state: BgState, move: BgMove): BgState {
       dice: [],
       rolled: null,
       lastNote: stalled
-        ? `${note} · No further legal moves, ${nextTurn === 'white' ? 'White' : 'Black'}'s turn.`
-        : `${note} · ${nextTurn === 'white' ? 'White' : 'Black'}'s turn.`,
+        ? `${note}, No further legal moves, ${nextTurn === 'white' ? 'White' : 'Black'}'s turn.`
+        : `${note}, ${nextTurn === 'white' ? 'White' : 'Black'}'s turn.`,
     }
   }
 
@@ -456,7 +456,6 @@ export default function BackgammonApp() {
   return (
     <WorkspaceFrame
       title="Backgammon"
-      subtitle="White moves 24 → 1 (bear off bottom-right). Black moves 1 → 24 (bear off top-right). Hit blots, enter from bar & bear off."
       actions={
         <>
           <div className="flex rounded-md border p-0.5">
@@ -543,7 +542,7 @@ export default function BackgammonApp() {
               )}
               title="Bar (White captured checkers)"
             >
-              <span className="text-[10px] font-semibold uppercase text-muted-foreground">Bar</span>
+              <span className="text-[10px] font-semibold text-muted-foreground">Bar</span>
               {state.barWhite > 0 && (
                 <span className="flex size-8 items-center justify-center rounded-full border-2 border-amber-900/60 bg-amber-50 font-bold text-zinc-900">
                   {state.barWhite}
@@ -563,7 +562,7 @@ export default function BackgammonApp() {
                 targetMoves.has('off') && state.turn === 'black' && 'bg-emerald-500/25 ring-2 ring-inset ring-emerald-500',
               )}
             >
-              <span className="font-semibold uppercase text-muted-foreground">B Off</span>
+              <span className="font-semibold text-muted-foreground">B Off</span>
               <span className="text-lg font-bold">{state.offBlack}</span>
               <span className="text-muted-foreground">/ 15</span>
             </button>
@@ -589,7 +588,7 @@ export default function BackgammonApp() {
                   {state.barBlack}
                 </span>
               )}
-              <span className="text-[10px] font-semibold uppercase text-muted-foreground">Bar</span>
+              <span className="text-[10px] font-semibold text-muted-foreground">Bar</span>
             </button>
 
             <div className="flex flex-1">{botRight.map((i) => renderPoint(i, false))}</div>
@@ -604,7 +603,7 @@ export default function BackgammonApp() {
                 targetMoves.has('off') && state.turn === 'white' && 'bg-emerald-500/25 ring-2 ring-inset ring-emerald-500',
               )}
             >
-              <span className="font-semibold uppercase text-muted-foreground">W Off</span>
+              <span className="font-semibold text-muted-foreground">W Off</span>
               <span className="text-lg font-bold">{state.offWhite}</span>
               <span className="text-muted-foreground">/ 15</span>
             </button>
@@ -614,11 +613,11 @@ export default function BackgammonApp() {
 
       <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <div>
-          White Pip Count: <strong className="text-foreground">{pipCount(state, 'white')}</strong> · Off:{' '}
+          White Pip Count: <strong className="text-foreground">{pipCount(state, 'white')}</strong>, Off:{' '}
           <strong className="text-foreground">{state.offWhite}/15</strong>
         </div>
         <div>
-          Black Pip Count: <strong className="text-foreground">{pipCount(state, 'black')}</strong> · Off:{' '}
+          Black Pip Count: <strong className="text-foreground">{pipCount(state, 'black')}</strong>, Off:{' '}
           <strong className="text-foreground">{state.offBlack}/15</strong>
         </div>
       </div>

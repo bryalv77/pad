@@ -511,7 +511,6 @@ export default function CircuitsApp() {
   return (
     <WorkspaceFrame
       title="Circuits Schematic & PCB"
-      subtitle="Interactive electronic schematic capture, orthogonal wire routing, live BOM, and RF/DC calculators"
       actions={
         <>
           <StatusPill
@@ -823,7 +822,7 @@ export default function CircuitsApp() {
             <div className="mb-2.5 flex items-center justify-between">
               <span className="text-sm font-semibold">Component Properties</span>
               {selectedComp && (
-                <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] uppercase">
+                <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]">
                   {CATALOG_MAP.get(selectedComp.kind)?.label}
                 </span>
               )}
@@ -868,7 +867,7 @@ export default function CircuitsApp() {
                 </div>
                 <div className="col-span-2 flex items-center justify-between rounded-md bg-muted/50 px-2.5 py-1.5 text-xs">
                   <span className="text-muted-foreground">
-                    Pos ({selectedComp.gx}, {selectedComp.gy}) · Rot {selectedComp.rotation}°
+                    Pos ({selectedComp.gx}, {selectedComp.gy}), Rot {selectedComp.rotation}°
                   </span>
                   <Button variant="outline" size="xs" onClick={handleRotateSelected}>
                     <RotateCw className="size-3" />
@@ -933,7 +932,7 @@ export default function CircuitsApp() {
               <div className="flex flex-col gap-3 text-xs">
                 {/* Ohm's Law */}
                 <div className="rounded-lg border bg-muted/30 p-2.5">
-                  <p className="mb-2 font-semibold">Ohm&apos;s Law (V = I · R)</p>
+                  <p className="mb-2 font-semibold">Ohm&apos;s Law (V = I * R)</p>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <Label className="text-[11px] text-muted-foreground">Voltage (V)</Label>
@@ -945,7 +944,7 @@ export default function CircuitsApp() {
                     </div>
                   </div>
                   <p className="mt-2 font-mono text-emerald-600 dark:text-emerald-400">
-                    I = {calc.iMa.toFixed(2)} mA · P = {calc.pMw.toFixed(1)} mW
+                    I = {calc.iMa.toFixed(2)} mA, P = {calc.pMw.toFixed(1)} mW
                   </p>
                 </div>
 
@@ -967,7 +966,7 @@ export default function CircuitsApp() {
                     </div>
                   </div>
                   <p className="mt-2 font-mono text-sky-600 dark:text-sky-400">
-                    Vout = {calc.vout.toFixed(2)} V · I = {calc.divCurrentMa.toFixed(2)} mA
+                    Vout = {calc.vout.toFixed(2)} V, I = {calc.divCurrentMa.toFixed(2)} mA
                   </p>
                 </div>
 
@@ -985,7 +984,7 @@ export default function CircuitsApp() {
                     </div>
                   </div>
                   <p className="mt-2 font-mono text-amber-600 dark:text-amber-400">
-                    fc = {calc.fcHz >= 1000 ? `${(calc.fcHz / 1000).toFixed(2)} kHz` : `${calc.fcHz.toFixed(1)} Hz`} · τ ={' '}
+                    fc = {calc.fcHz >= 1000 ? `${(calc.fcHz / 1000).toFixed(2)} kHz` : `${calc.fcHz.toFixed(1)} Hz`}, τ ={' '}
                     {calc.tauMs.toFixed(3)} ms
                   </p>
                 </div>

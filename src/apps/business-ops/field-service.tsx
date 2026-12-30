@@ -10,7 +10,6 @@ function jobTotal(row: WorkspaceRow): number {
 const CONFIG: DataWorkspaceConfig = {
   slug: 'field-service',
   title: 'Field Service Dispatch',
-  subtitle: 'Manage technician work orders, dispatch board stages, parts & labor billing, and site notes.',
   entityLabel: 'Work Order',
   statusField: 'status',
   statusOptions: STATUSES,

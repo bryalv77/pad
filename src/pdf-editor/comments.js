@@ -85,7 +85,7 @@ export function createCommentsPanel({ onSelect }) {
         : '';
       const meta = [comment.author, when(comment.date), comment.status, replies]
         .filter(Boolean)
-        .join(' · ');
+        .join(', ');
       // The name says what and where; the author and date shown beneath it describe it.
       const metaId = meta ? `comment-meta-${++metaIds}` : null;
       pageList.append(

@@ -213,7 +213,6 @@ export default function InventoryApp() {
   return (
     <WorkspaceFrame
       title="Inventory"
-      subtitle="Multi-warehouse SKU stock levels, reorder alerts, and quick stock adjustments"
       actions={
         <>
           <Button type="button" variant="outline" size="sm" onClick={exportCsv}>
@@ -294,7 +293,7 @@ export default function InventoryApp() {
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+            <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
               <th className="px-4 py-3 font-medium">SKU / Product</th>
               <th className="px-4 py-3 font-medium">Warehouse</th>
               <th className="px-4 py-3 text-right font-medium">On Hand</th>
@@ -326,7 +325,7 @@ export default function InventoryApp() {
                         {item.name}
                       </button>
                       <p className="font-mono text-xs text-muted-foreground">
-                        {item.sku} · {item.category}
+                        {item.sku}, {item.category}
                       </p>
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">{item.warehouse}</td>

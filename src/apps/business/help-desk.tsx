@@ -1,4 +1,4 @@
-import { MessageSquare, Plus, Search, Send, Sparkles, User } from 'lucide-react'
+import { MessageSquare, Plus, Search, Send, Zap, User } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { MetricTile, ModalSheet, StatusPill, WorkspaceFrame } from '@/apps/_shared/app-shell'
@@ -297,7 +297,6 @@ export default function HelpDeskApp() {
   return (
     <WorkspaceFrame
       title="Help Desk"
-      subtitle="Shared support inbox with SLA priority filters and canned macros"
       actions={
         <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
           <Plus className="size-3.5" /> New Ticket
@@ -389,7 +388,7 @@ export default function HelpDeskApp() {
                     <p className="line-clamp-1 text-sm font-medium">{tk.subject}</p>
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span className="truncate">
-                        {tk.customerName} · {tk.company}
+                        {tk.customerName}, {tk.company}
                       </span>
                       <span className="shrink-0">{tk.updatedAt}</span>
                     </div>
@@ -480,7 +479,7 @@ export default function HelpDeskApp() {
               <form onSubmit={sendReply} className="flex flex-col gap-2.5 border-t bg-muted/20 p-4">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                    <Sparkles className="size-3" /> Macros:
+                    <Zap className="size-3" /> Macros:
                   </span>
                   {MACROS.map((m) => (
                     <Button

@@ -442,7 +442,6 @@ export default function EmailApp() {
   return (
     <WorkspaceFrame
       title="Email"
-      subtitle="Focused workspace inbox with threads, drafts, and quick replies"
       actions={
         <>
           <div className="relative w-56 sm:w-72">
@@ -514,7 +513,7 @@ export default function EmailApp() {
         {/* Message List */}
         <section className="flex flex-col border-b lg:col-span-4 lg:border-r lg:border-b-0">
           <div className="flex items-center justify-between border-b px-3 py-2.5">
-            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <span className="text-xs font-semibold text-muted-foreground">
               {activeFolder} ({filteredEmails.length})
             </span>
             <Button
@@ -754,7 +753,7 @@ export default function EmailApp() {
                         </p>
                         <p className="text-xs text-muted-foreground">
                           To: {selectedEmail.to}
-                          {selectedEmail.cc ? ` · Cc: ${selectedEmail.cc}` : ''}
+                          {selectedEmail.cc ? `, Cc: ${selectedEmail.cc}` : ''}
                         </p>
                       </div>
                     </div>

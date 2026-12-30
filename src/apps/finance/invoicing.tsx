@@ -276,7 +276,6 @@ export default function InvoicingApp() {
   return (
     <WorkspaceFrame
       title="Invoicing"
-      subtitle="Create client invoices, track payments, and print clean PDFs"
       actions={
         <>
           <Button type="button" variant="outline" size="sm" onClick={exportCsv}>
@@ -336,7 +335,7 @@ export default function InvoicingApp() {
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+            <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
               <th className="px-4 py-3 font-medium">Invoice</th>
               <th className="px-4 py-3 font-medium">Client</th>
               <th className="px-4 py-3 font-medium">Issued / Due</th>
@@ -579,7 +578,7 @@ export default function InvoicingApp() {
 
               <div className="my-4 grid grid-cols-2 gap-4 text-xs">
                 <div>
-                  <p className="font-semibold uppercase text-muted-foreground">Bill To</p>
+                  <p className="font-semibold text-muted-foreground">Bill To</p>
                   <p className="mt-1 font-medium text-foreground">{previewInvoice.clientName}</p>
                   {previewInvoice.clientEmail && <p className="text-muted-foreground">{previewInvoice.clientEmail}</p>}
                   {previewInvoice.clientAddress && <p className="text-muted-foreground">{previewInvoice.clientAddress}</p>}

@@ -14,7 +14,7 @@ import {
   Minus,
   Plus,
   Search,
-  Sparkles,
+  CalendarDays,
   Square,
   Trash2,
   Type,
@@ -173,7 +173,7 @@ function buildTemplateBlocks(template: TemplateId): { icon: string; blocks: Wiki
         icon: '📝',
         blocks: [
           { id: uid('blk'), type: 'heading', text: 'Meeting Context' },
-          { id: uid('blk'), type: 'paragraph', text: `Date: ${todayIso()} · Attendees: ` },
+          { id: uid('blk'), type: 'paragraph', text: `Date: ${todayIso()}, Attendees: ` },
           { id: uid('blk'), type: 'callout', text: 'Goal: Align on priorities and capture clear owners.' },
           { id: uid('blk'), type: 'heading', text: 'Discussion Notes' },
           { id: uid('blk'), type: 'paragraph', text: 'Key takeaways and open questions...' },
@@ -466,11 +466,10 @@ export default function WikiApp() {
   return (
     <WorkspaceFrame
       title="Wiki"
-      subtitle="Nested team knowledge base with structured blocks and templates"
       actions={
         <>
           <Button variant="outline" size="sm" onClick={() => createPage(null, 'meeting')}>
-            <Sparkles className="size-4" />
+            <CalendarDays className="size-4" />
             Meeting Note
           </Button>
           <Button variant="outline" size="sm" onClick={() => createPage(null, 'spec')}>
@@ -525,7 +524,7 @@ export default function WikiApp() {
           </div>
 
           <div className="border-t pt-2.5">
-            <p className="mb-1.5 px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+            <p className="mb-1.5 px-1 text-[11px] font-semibold text-muted-foreground">
               Quick Templates
             </p>
             <div className="grid grid-cols-3 gap-1">
@@ -641,7 +640,6 @@ export default function WikiApp() {
 
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <span>Updated {activePage.updatedAt}</span>
-                    <span>·</span>
                     <span>Insert template:</span>
                     <button
                       type="button"
@@ -737,7 +735,7 @@ export default function WikiApp() {
                                 value={block.language ?? ''}
                                 onChange={(e) => updateBlock(block.id, { language: e.target.value })}
                                 placeholder="lang"
-                                className="w-20 bg-transparent font-mono text-[11px] text-muted-foreground uppercase outline-none"
+                                className="w-20 bg-transparent font-mono text-[11px] text-muted-foreground outline-none"
                               />
                             </div>
                             <textarea

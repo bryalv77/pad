@@ -172,7 +172,7 @@ export function createAccessibilityReport({ onFix, onGoTo } = {}) {
           // Each count stays whole when the counts wrap in a narrow panel.
           ...(parts.length
             ? parts.flatMap((part, i) => [
-                i ? ' · ' : '',
+                i ? ', ' : '',
                 el('span', { class: 'a11y-count' }, part),
               ])
             : ['Not applicable']),
